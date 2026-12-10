@@ -2586,8 +2586,6 @@ put('robots.txt', ROBOTS);
 const blocked = [...ROBOTS.matchAll(/^User-agent: (.+)$\n[^\n]*\nDisallow: \/$/gm)].map(m => m[1]).sort();
 if (blocked.join(',') !== TDM_CRAWLERS.join(',')) die(`robots.txt blocks ${blocked.join(', ') || 'nothing'} but site.tdm_crawlers[] names ${TDM_CRAWLERS.join(', ')} (AGSC-06-18)`);
 if (!(/ai-train=no/.test(ROBOTS) && TDM.every(r => r['tdm-reservation'] === 1) && ENGINE_GRAPH['@graph'][0][ctxKey('schema:license')] === LICENSE_PROSE && LLMS.index.includes(`terms: ${TERMS_ID}`) && TERMS_TEXT.includes('text and data mining rights are expressly reserved'))) die('licence dialects diverge (AGSC-06-18)');
-routes.sort(byCode);
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...routes, ...BOARD_PAGES].sort(byCode).map(r => `<url><loc>${esc(ORIGIN + r)}</loc><lastmod>${GENERATED_AT.slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 // _headers: ONE block per address. Cloudflare Pages merges blocks whose patterns differ, but when
 // the same address is written twice it keeps only the later block, which once dropped the
@@ -2751,6 +2749,9 @@ addPage('/desk/', {
 <p>The page works without the assistant, and without a key: the search form and the brief use the same code the assistant calls. The source is in <a href="${esc(FORGE.site)}/tree/main/desk">the site&#39;s repository</a>, under Apache-2.0.</p>
 `,
 });
+// The sitemap is written here, after the last addPage (the Brief Desk above), so it lists every HTML page (AGSC-06-19).
+routes.sort(byCode);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...routes, ...BOARD_PAGES].sort(byCode).map(r => `<url><loc>${esc(ORIGIN + r)}</loc><lastmod>${GENERATED_AT.slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 // The public files of the network, which another site's browser reads (the specification's
 // section 3.3): CORS-enabled. The page's own policy allows what the runtime needs and nothing
 // else: model calls to the provider the visitor chooses (any https origin, as on /graph/), the

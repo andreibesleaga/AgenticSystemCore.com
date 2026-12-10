@@ -36,6 +36,11 @@ function check(www) {
   const linkers = ['index.html', 'docs/modes/index.html', 'exports/index.html'].filter(p => read(p).includes(`href="${board}"`));
   ok(linkers.length > 0, `no page of the site links ${board} (looked in /, /docs/modes/ and /exports/)`);
 
+  // The Brief Desk page: built, and in the sitemap (AGSC-06-19).
+  const desk = '/desk/';
+  ok(read('desk/index.html') !== '', `${desk} is not built`);
+  ok(read('sitemap.xml').includes(`<loc>https://agenticsystemcore.com${desk}</loc>`), `sitemap.xml does not list ${desk}`);
+
   // The touch icon: a 180 × 180 PNG at the address browsers ask for, named by every page head.
   const png = fs.existsSync(file('apple-touch-icon.png')) ? fs.readFileSync(file('apple-touch-icon.png')) : Buffer.alloc(0);
   ok(png.length > 24 && png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), '/apple-touch-icon.png is missing or not a PNG');
