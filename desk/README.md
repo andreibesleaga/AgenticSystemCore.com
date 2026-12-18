@@ -23,7 +23,7 @@ It follows the [Worldwide Agentic Web MVP specification](https://github.com/cogn
 | `brief_desk.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | written by `tools/build_network.mjs`; do not edit |
 | `agent-manifest.json`, `links.json` | the site's index of networks, and the peer link map |
 | `desk.css` | the assistant's layout with this site's colours |
-| `runtime/` | the browser runtime, copied unchanged from the skill (see below) |
+| `runtime/` | the browser runtime, copied from the skill (see below; one change) |
 | `tools/`, `templates/` | the skill's build, partner-check and serve scripts, and the templates the build reads |
 | `tests/` | the skill's test template filled in for this page, `desk.test.mjs` (the page's own rules), `webmcp.test.mjs` (the WebMCP tools), `interop.test.mjs` (the seven interoperability checks of the specification's section 6, on this site's built files and the two peers' published networks in `fixtures/peers/`), `fixtures.mjs`, the skill's DOM stand-ins, the organisers' in-process web and scripted router in `linking/`, and `browser-check.mjs` |
 
@@ -82,7 +82,7 @@ that provider, never to a peer site. To stop using it, select **Delete setup** u
 `scripted_model.mjs`) and `tests/linking/` come from
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) at commit
 `29a4226`, except `runtime/` and `tools/build_network.mjs`, which are from commit `d67755e` (24 Nov 2026; it adds
-"Connect with Otari" to the runtime's model settings), Apache-2.0 (`runtime/LICENSE.txt`, `tools/LICENSE.txt`); they are not changed, except one import path in
+"Connect with Otari" to the runtime's model settings), Apache-2.0 (`runtime/LICENSE.txt`, `tools/LICENSE.txt`); they are not changed, except the OpenRouter default model in `runtime/openrouter-connect.js` and its hint in `runtime/ui.js` (18 Dec 2026: the skill's free model answered 429 to the organisers' real-model check; each changed file says so at the top or beside the change), and one import path in
 `tests/linking/example_web.mjs`, which points at `../../runtime/`.
 `site.js` and `tests/agentified.test.mjs` are that repository's templates (`templates/site.js`
 and its test template, Apache-2.0), filled in for this page. `bridge/action-bridge.html`
