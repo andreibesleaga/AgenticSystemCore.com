@@ -68,6 +68,17 @@ node scripts/live-check.mjs                                             # read-o
 - **The patterns node.** `"x-patterns-node": false` in `agsc.config.json` drops the peer
   link and the sentences that name the second node; `true` (or absent) keeps them.
 
+## Connected with
+
+The Brief Desk page (`/desk/`) runs an Open Agentic Web agent network with two partner networks,
+https://patterns.agenticsystemcore.com/agents/pattern_cards and
+https://standards.agenticsystemcore.com/agents/standards_map. Its bridge shares passage search,
+reading with the digest check, and the citation check with any calling site, so another site can add
+`https://agenticsystemcore.com/desk/brief_desk` as a partner without a change here. The engine's MCP
+server is in the MCP Registry as `io.github.andreibesleaga/agentic-system-core`; the profile URI is in
+the IANA "Profile URIs" registry; the well-known link set is described in
+[draft-besleaga-agentic-knowledge-wellknown](https://datatracker.ietf.org/doc/draft-besleaga-agentic-knowledge-wellknown/).
+
 ## Contributing
 
 Edit `content/` or `site/`, never the built output. Every page carries a "Propose an edit"

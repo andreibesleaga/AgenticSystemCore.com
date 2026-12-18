@@ -1,5 +1,7 @@
 // openrouter-connect.js — the "Connect with OpenRouter" sign-in.
 // Added by agentic-web. See README.md in this folder.
+// Changed for agenticsystemcore.com (18 Dec 2026): MODEL and the sign-in message name a
+// low-cost paid model instead of a free one, whose provider often answered 429.
 //
 // OpenRouter's sign-in (OAuth with PKCE) gives this page a key for the visitor's own
 // OpenRouter account, so the visitor does not copy and paste one. Sites need no app
@@ -29,10 +31,10 @@ export class OpenRouterConnect {
   static ROUTER = "https://openrouter.ai/api/v1";
 
   /**
-   * The model a connected setup uses. It is free and makes tool calls, and its free
-   * provider does not train on prompts. The visitor can pick another one in the panel.
+   * The model a connected setup uses: the network's own default model. It makes tool
+   * calls and costs a small amount per request. The visitor can pick another one in the panel.
    */
-  static MODEL = "google/gemma-4-31b-it:free";
+  static MODEL = "anthropic/claude-haiku-5.5";
 
   /**
    * Every OpenRouter API key starts with this.
@@ -212,8 +214,8 @@ export class OpenRouterConnect {
     return {
       status: "connected",
       message: "Connected to OpenRouter. Your new key is saved in this browser for this site. "
-        + `It uses the free model ${OpenRouterConnect.MODEL}, which allows a limited number of `
-        + "requests a day. To see or revoke the key, use Manage this key on OpenRouter in "
+        + `It uses the model ${OpenRouterConnect.MODEL}, which OpenRouter bills to your account `
+        + "per request. To see or revoke the key, use Manage this key on OpenRouter in "
         + "⚙ AI model settings.",
     };
   }
