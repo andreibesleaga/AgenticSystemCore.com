@@ -186,7 +186,7 @@
 
 /desk/
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src https://patterns.agenticsystemcore.com https://standards.agenticsystemcore.com; worker-src 'self' blob:
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src https://akshit9162.github.io https://citeguard-desk.netlify.app https://kaushik-srinivasan.github.io https://montbaga.github.io https://news.packetwraith.site https://patterns.agenticsystemcore.com https://standards.agenticsystemcore.com; worker-src 'self' blob:
 
 /desk/bridge/*
   ! X-Frame-Options
