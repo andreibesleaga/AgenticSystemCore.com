@@ -302,9 +302,9 @@ test("6.7 an invalid network, a call back into the chain, an over-budget call an
     assert.match(run.result.text, /Skipped/);
     assert.equal(run.trace.filter((e) => e.kind === "remote_call" && e.phase === "start").length, 1);
   }
-  // A cycle: the peer's network names this site's network back. This site is under a
-  // subpath, so the runtime shows the card and then skips the call as already in the chain:
-  // the chain stops after one hop and says so.
+  // A cycle: the peer's network names this site's network back. The runtime does not offer
+  // the peer's model a tool for a network that is already in the chain, so the chain stops
+  // after one hop: the peer answers from its own tools, and no second call is tried.
   {
     const { web, router } = Interop.web(new URL(VISITOR_ROUTER).origin, 1);
     router.aim(Interop.tool(STANDARDS_NET), null);
@@ -320,7 +320,9 @@ test("6.7 an invalid network, a call back into the chain, an over-budget call an
     const run = await Interop.run(web, opts);
     assert.equal(run.trace.filter((e) => e.kind === "remote_call" && e.phase === "start").length, 1, "The call back into the chain ran.");
     assert.deepEqual(router.nestedChats(), []);
-    assert.match(run.result.text, /Skipped/);
+    assert.match(run.result.text, /PARTNER_ANSWER/);
+    assert.ok(router.partnerChats().length > 0, "The peer's model was not asked.");
+    assert.ok(!JSON.stringify(router.partnerChats()).includes(Interop.tool(DESK)), "The peer's model was offered a call back to this site.");
   }
 });
 

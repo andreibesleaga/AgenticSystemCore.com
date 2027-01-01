@@ -23,7 +23,8 @@ its own licence (the licence texts are beside the files):
 Each file is the library's bundle as published on npm, which includes its own
 dependencies (among them d3, and three.js in the 3D one) under their licences.
 - the browser runtime, build tools and templates of the Open Agentic Web
-  project, cognizant-ai-labs/agentic-web at commit 29a4226, Apache License 2.0
+  project, cognizant-ai-labs/agentic-web at commit 29a4226 (desk/runtime/ at
+  commit e6dff3d, tools/node-bridge/runtime/ at commit d67755e), Apache License 2.0
   (desk/runtime/, desk/tools/, desk/templates/, the stand-ins in desk/tests/
   and desk/tests/linking/; licence texts desk/runtime/LICENSE.txt and
   desk/tools/LICENSE.txt). desk/site.js and desk/tests/agentified.test.mjs

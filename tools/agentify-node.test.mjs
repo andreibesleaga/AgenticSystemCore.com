@@ -87,7 +87,7 @@ test("the bridge module shares three reads: search, read with the digest check, 
 test("the bridge's runtime files are the page loader and what it imports, unchanged", () => {
   const files = bridgeRuntime();
   assert.deepEqual([...files.keys()].sort(), ["LICENSE.txt", "action-bridge.js", "action-transport.js", "actions.js", "discovered-actions.js", "form-actions.js", "web-crypto.js"]);
-  for (const [name, bytes] of files) assert.ok(bytes.equals(fs.readFileSync(path.join("desk", "runtime", name))), name);
+  for (const [name, bytes] of files) assert.ok(bytes.equals(fs.readFileSync(path.join("tools", "node-bridge", "runtime", name))), name);
 });
 
 test("the headers block opens the three JSON files, lets the bridge be framed, and is written once", () => {

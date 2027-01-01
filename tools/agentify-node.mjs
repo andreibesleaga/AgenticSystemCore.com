@@ -18,7 +18,9 @@
 //                              citations, over this node's own published passages
 //                              (bridge-actions.js, reader.js)
 //   runtime/                   the six files of the browser runtime the bridge page loads,
-//                              copied unchanged from ../desk/runtime/ (Apache-2.0, LICENSE.txt)
+//                              copied unchanged from node-bridge/runtime/ (Apache-2.0, LICENSE.txt).
+//                              They are a copy of their own, so that a newer runtime for the
+//                              Brief Desk page does not change what a published node carries
 //
 // With --callers, the bridge also shares one write with exactly those sites: a proposal to
 // change a card (bridge/propose-window.js, from node-bridge/). It runs in a window on the
@@ -61,7 +63,7 @@ const CARD_KINDS = new Set(['pattern', 'explainer', 'taxonomy', 'principle', 'te
 const LIST_BUDGET = 2300;
 /** The most characters of a card's title that go into the instructions. */
 const TITLE_LIMIT = 120;
-/** The Brief Desk's folder, which holds the reader, the bridge page and the runtime. */
+/** The Brief Desk's folder, which holds the reader, the bridge page and the runtime's validator. */
 const DESK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'desk');
 /** The three reads the bridge shares, by the names the guide's tools get (website_<name>). */
 const SHARED = ['search_passages', 'read_passage', 'check_citations'];
@@ -343,7 +345,7 @@ export function callersOf(value) {
  * :param dir: The runtime folder.
  * :return: A map of file name to bytes.
  */
-export function bridgeRuntime(dir = path.join(DESK, 'runtime')) {
+export function bridgeRuntime(dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'node-bridge', 'runtime')) {
   const files = new Map();
   const todo = ['action-bridge.js'];
   while (todo.length) {

@@ -81,12 +81,18 @@ that provider, never to a peer site. To stop using it, select **Delete setup** u
 `runtime/`, `tools/`, `templates/`, the DOM stand-ins in `tests/` (`stub_*.mjs`,
 `scripted_model.mjs`) and `tests/linking/` come from
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) at commit
-`29a4226`, except `runtime/` and `tools/build_network.mjs`, which are from commit `d67755e` (24 Nov 2026; it adds
-"Connect with Otari" to the runtime's model settings), Apache-2.0 (`runtime/LICENSE.txt`, `tools/LICENSE.txt`); they are not changed, except the OpenRouter default model in `runtime/openrouter-connect.js` and its hint in `runtime/ui.js` (18 Dec 2026: the skill's free model answered 429 to the organisers' real-model check; each changed file says so at the top or beside the change), and one import path in
+`29a4226`, except `runtime/`, which is from commit `e6dff3d` (31 Dec 2026; "Connect with Otari" uses Otari's present sign-in
+addresses, for US and EU accounts), and `tools/build_network.mjs`, which is from commit `d67755e` (24 Nov 2026), Apache-2.0 (`runtime/LICENSE.txt`, `tools/LICENSE.txt`); they are not changed, except the OpenRouter default model in `runtime/openrouter-connect.js` and its hint in `runtime/ui.js` (18 Dec 2026: the skill's free model answered 429 to the organisers' real-model check; each changed file says so at the top or beside the change), and one import path in
 `tests/linking/example_web.mjs`, which points at `../../runtime/`.
 `site.js` and `tests/agentified.test.mjs` are that repository's templates (`templates/site.js`
 and its test template, Apache-2.0), filled in for this page. `bridge/action-bridge.html`
 is its bridge page, written by `tools/build_network.mjs`. `templates/bridge/` comes from
 commit `0516537` of the same repository, and `../tools/node-bridge/propose-window.js` is adapted from its
 `templates/bridge/write-window.js` (Apache-2.0).
+`../tools/node-bridge/runtime/` holds the seven runtime files that `../tools/agentify-node.mjs` copies into a node, unchanged, from
+commit `d67755e`.
+
+The network file stays in the format without toolbox agents, and `tools/build_network.mjs` stays at the commit that writes
+it. The present runtime runs both formats. A site with an older runtime cannot run a network in the newer one, so with it
+that site could no longer call this network.
 The rest of this folder is this repository's own code, Apache-2.0.
