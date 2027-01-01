@@ -45,6 +45,30 @@ export class AssistantMount {
   };
 
   /**
+   * The runtime's panels that scroll, with a name for each. They hold no control to reach them
+   * by, so makeScrollable() puts them in the Tab order; the arrow keys then scroll them.
+   */
+  static SCROLL_PANELS = {
+    "#ns-msgs": "Conversation",
+    "#agent-app .ns-agents": "Agents working for you",
+    "#ns-graph": "Agent graph and origins",
+    "#ns-log": "Execution log",
+  };
+
+  /**
+   * Let a visitor without a mouse scroll the chat, the agent list, the graph and the log.
+   */
+  static makeScrollable() {
+    for (const [selector, name] of Object.entries(AssistantMount.SCROLL_PANELS)) {
+      const panel = document.querySelector(selector);
+      if (!panel) continue;
+      panel.setAttribute("tabindex", "0");
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", name);
+    }
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -59,6 +83,7 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      AssistantMount.makeScrollable();
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
