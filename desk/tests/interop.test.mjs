@@ -109,7 +109,7 @@ class Interop {
   }
 }
 
-test("6.1 the site publishes a two-agent network and a manifest the runtime accepts, with CORS on every public file", async () => {
+test("6.1 the site publishes a three-agent network and a manifest the runtime accepts, with CORS on every public file", async () => {
   const manifest = await Interop.json("desk/agent-manifest.json");
   const entry = manifest.networks[0];
   assert.equal(entry.name, "brief_desk");
@@ -119,7 +119,7 @@ test("6.1 the site publishes a two-agent network and a manifest the runtime acce
   assert.deepEqual(validateNetwork(network).errors, []);
   assert.equal(network.findFrontMan(), entry.front_man);
   const agents = config.tools.filter((t) => typeof t.instructions === "string");
-  assert.equal(agents.length, 2, "Expected a front agent and one specialist.");
+  assert.deepEqual(agents.map((t) => t.name), ["desk_assistant", "passage_reader", "outside_sites"]);
   // The built site serves the same bytes, and the host sends CORS on each public file.
   for (const f of ["agent-manifest.json", "brief_desk.network.json", "links.json", "reader.js", "page.js", "bridge/bridge-actions.js", "bridge/agent-manifest.json"]) {
     assert.deepEqual(await readFile(path.join(ROOT, "www", "desk", f)), await readFile(path.join(ROOT, "desk", f)), `www/desk/${f} is not the source's bytes: rebuild the site.`);
@@ -368,6 +368,46 @@ test("the front agent is told to ask a partner for a proposal directly, with no 
     const peer = JSON.parse(await readFile(path.join(HERE, "fixtures", "peers", host, "agents", `${name}.network.json`), "utf8"));
     assert.match(peer.tools[0].instructions, /find the passage with website_search_passages, then call website_propose_change once/);
   }
+});
+
+test("each partner site by another author is named in the same four places", async () => {
+  const config = JSON.parse(await readFile(path.join(ROOT, "desk", "brief_desk.network.json"), "utf8"));
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "desk", "agent-manifest.json"), "utf8"));
+  const section = await readFile(path.join(ROOT, "desk", "section.html"), "utf8");
+  const own = [PATTERNS, STANDARDS];
+  const outside = config.tools.find((t) => t.name === "outside_sites");
+  const list = section.slice(section.indexOf('id="desk-partners"'), section.indexOf("</details>", section.indexOf('id="desk-partners"')));
+  assert.ok(outside.tools.length > 0 && outside.tools.every((t) => t.startsWith("https://")), "outside_sites asks partner sites only.");
+  for (const url of outside.tools) {
+    const home = /\((\S[^()]*), (https:\/\/[^()\s]+\/)\)/;
+    const line = outside.instructions.split("\n").find((l) => l.startsWith(`- ${Interop.tool(url)} (`));
+    assert.ok(line, `${url}: no instruction line names its tool.`);
+    const [, name, address] = line.match(home);
+    assert.equal(config.link_labels[url], name);
+    assert.equal(new URL(address).origin, new URL(url).origin);
+    assert.ok(list.includes(`<a href="${address}">${name}</a>`), `${name}: not in the list on the page.`);
+  }
+  const origins = [...new Set(outside.tools.map((u) => new URL(u).origin))];
+  assert.deepEqual([...manifest.allowed_peers].sort(), [...own, ...origins].sort());
+  assert.deepEqual(outside.allow, { to_downstream: { sly_data: [] }, to_upstream: { sly_data: [] } });
+  // The front agent reaches them only through that agent.
+  const front = config.tools.find((t) => t.name === "desk_assistant");
+  assert.ok(front.tools.includes("outside_sites"));
+  for (const url of outside.tools) assert.ok(!front.tools.includes(url));
+});
+
+test("a partner that asks for a site's address gets none, and answers without it", async () => {
+  // The network of this site has no link field of its own.
+  const own = JSON.parse(await readFile(path.join(ROOT, "desk", "brief_desk.network.json"), "utf8"));
+  const names = new Set(own.tools.map((t) => t.name));
+  for (const agent of own.tools) for (const ref of agent.tools || []) assert.ok(names.has(ref) || /^https:\/\//.test(ref), `${agent.name} names ${ref}, which the runtime would ask the visitor to link.`);
+  // The page sets the hook, and the hook links nothing.
+  const site = await readFile(path.join(ROOT, "desk", "site.js"), "utf8");
+  assert.match(site, /booted\.engine\.onLinkRequired = AssistantMount\.declineLink;/);
+  const engine = new Engine({ originUrl: `${SITE}/desk/` });
+  engine.onLinkRequired = async () => null;
+  const network = new AgentNetwork({ tools: [{ name: "front", instructions: "x", tools: ["site_1"] }] }, "front");
+  assert.equal(await engine.resolveLink("site_1", network, "https://partner.example", null), null);
 });
 
 test("the front agent states in the published file that no private field crosses to a partner", async () => {

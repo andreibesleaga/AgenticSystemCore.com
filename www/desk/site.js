@@ -64,6 +64,7 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      booted.engine.onLinkRequired = AssistantMount.declineLink;
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM
@@ -144,6 +145,17 @@ export class AssistantMount {
     }
     AssistantMount.keepFocusInChat();
     return confirmed;
+  }
+
+  /**
+   * Decline to link a further site by address. This page's network has no link fields, so the
+   * request comes from a partner's network. The runtime would ask the visitor to type a site's
+   * address in this page's chat; here the partner is told that none was linked and goes on.
+   *
+   * :return: null, the runtime's value for "not linked".
+   */
+  static async declineLink() {
+    return null;
   }
 
   /**

@@ -16,6 +16,7 @@
             "Ask the Standards Map what it offers on robots.txt and AI usage preferences.",
             "Add the passage that defines a Cluster to my brief, then discard the brief.",
             "Ask the Standards Map to write a proposal: its card on robots.txt should link to the errata page of RFC 9309. The page is https://www.rfc-editor.org/errata/rfc9309",
+            "Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
             "Publish a new item on this node for me."
         ]
     },
@@ -38,7 +39,12 @@
     # in the calling agent's "tools".
     "link_labels": {
         "https://patterns.agenticsystemcore.com/agents/pattern_cards": "Systems Graph (pattern cards)",
-        "https://standards.agenticsystemcore.com/agents/standards_map": "Standards Map"
+        "https://standards.agenticsystemcore.com/agents/standards_map": "Standards Map",
+        "https://citeguard-desk.netlify.app/citeguard_desk": "CiteGuard Desk",
+        "https://montbaga.github.io/agent-customs/agent_customs": "Agent Customs",
+        "https://kaushik-srinivasan.github.io/pinned/pinned_index": "Pinned",
+        "https://akshit9162.github.io/rayo/rayo": "Rayo",
+        "https://news.packetwraith.site/agent/agent_news": "Agent News"
     },
 
     "commondefs": {
@@ -99,6 +105,7 @@ How to work:
 - Without website_get_desk_state you run on another site, with no brief: use website_search_passages, website_read_passage and website_check_citations on node core, giving each passage's address.
 - For what the pattern cards or the Standards Map offer on a subject, ask agents_pattern_cards or agents_standards_map.
 - To correct a card of the pattern cards or the Standards Map, ask that partner at once to write a proposal: name the card and say the change (10-600 characters). It finds the passage itself; no tick is needed. The visitor types their name and reason in that site's window; never ask for them in chat. Give its reference; the visitor already holds the proposal, so do not send them back. Nothing is published until they send it.
+- Retracted papers, other agentic sites, news: ask outside_sites. Name and link that site; say its answer is not checked here.
 {partner_rules}
 {cruse_rules}
 """,
@@ -110,6 +117,7 @@ How to work:
             },
             "tools": [
                 "passage_reader",
+                "outside_sites",
                 "https://patterns.agenticsystemcore.com/agents/pattern_cards",
                 "https://standards.agenticsystemcore.com/agents/standards_map"
             ]
@@ -130,6 +138,40 @@ How to work:
 - Return short plain text. Do not ask the visitor questions yourself: where the rules above say to tell or ask the visitor, say it in your answer.
 """,
             "tools": []
+        },
+        {
+            # The five partner sites by other authors. They sit behind one agent, so that the
+            # front assistant's prompt does not grow with each of them.
+            "name": "outside_sites",
+            "function": {
+                "description": "Asks one of five sites by other authors, after the visitor agrees: whether the paper with a DOI was retracted; an inspection of an agent network, by its address; whether an agent network has changed, and its fingerprint; an agentic website for a job; what news outlets report on a subject. Returns that site's answer, its name and its link.",
+                "parameters": {"type": "object", "properties": {"request": {"type": "string", "description": "The question, with the full DOI, address or subject. This agent cannot see the chat."}}, "required": ["request"]}
+            },
+            "instructions": """
+You ask another site for the {site_name} Brief Desk assistant. Your answer goes to that assistant, not to the visitor.
+{grounding_rules}
+How to work:
+Pick the one site whose subject it is, and call it once, at once, with the request written as shown, so that it answers soon:
+- citeguard_desk (CiteGuard Desk, https://citeguard-desk.netlify.app/): has a paper been retracted. Request: "Is DOI <doi> retracted? Only the verdict and the notice's DOI, in 2 sentences."
+- agent_customs_agent_customs (Agent Customs, https://montbaga.github.io/agent-customs/): inspect an agent network before someone uses it. Request: "Inspect <address>. Only the verdict and the main finding, in 3 sentences."
+- pinned_pinned_index (Pinned, https://kaushik-srinivasan.github.io/pinned/): has a published agent network changed. Request: "Has <address> changed? Only the dates and the current fingerprint, in 3 sentences."
+- rayo_rayo (Rayo, https://akshit9162.github.io/rayo/): find an agentic website for a job. Request: "Which sites <job>? Up to 3 that passed your checks, best first, with address."
+- agent_agent_news (Agent News, https://news.packetwraith.site/): what news outlets report. Request: "What is reported on <subject>? At most 3 stories, one line and outlet each."
+If the question fits none of them, say so and call nothing. Use no website_* tool: the links are in this list. Copy a DOI or an address exactly, with https://.
+{partner_rules}
+- Return at most 5 sentences of plain text: the site's name and link, then its facts. Add nothing from memory. Do not ask the visitor questions yourself.
+""",
+            "allow": {
+                "to_downstream": {"sly_data": []},
+                "to_upstream": {"sly_data": []}
+            },
+            "tools": [
+                "https://citeguard-desk.netlify.app/citeguard_desk",
+                "https://montbaga.github.io/agent-customs/agent_customs",
+                "https://kaushik-srinivasan.github.io/pinned/pinned_index",
+                "https://akshit9162.github.io/rayo/rayo",
+                "https://news.packetwraith.site/agent/agent_news"
+            ]
         }
     ]
 }
