@@ -27,8 +27,18 @@
 }
 
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no
-   empty box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+   empty box. Both columns have the same height, never more than the window shows, and each
+   panel scrolls inside it: a long answer, agent list or execution log does not stretch the page. */
+#agent-app.ns-composed-app [data-ns-slot="chat"],
+#agent-app.ns-composed-app [data-ns-slot="agents"] { height: clamp(480px, 85vh, 720px); }
+/* The Developer view: the graph takes at most 40% of the column and the log the rest. The
+   log's title row stays in sight while its rows scroll, and long site names wrap. */
+#agent-app[data-dev="true"] .assistant-panels { grid-template-columns: minmax(0, 1fr) 320px; }
+#agent-app .ns-dev { overflow: hidden; }
+#agent-app .ns-graph { flex: 0 1 auto; max-height: 40%; overflow: auto; box-sizing: border-box; }
+#agent-app .ns-tbox { box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+#agent-app .ns-log { padding-top: 0; }
+#agent-app .ns-log .ns-toolbar { position: sticky; top: 0; padding: 10px 0 6px; margin: 0; background: var(--ns-bg); }
 /* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
    --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
@@ -89,7 +99,10 @@ body > dialog button { margin-right: 8px; }
 .assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
 
 @media (max-width: 760px) {
-  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-panels,
+  #agent-app[data-dev="true"] .assistant-panels { grid-template-columns: minmax(0, 1fr); }
+  /* Under the chat, the agent list is as tall as its agents; only the Developer view needs a fixed height. */
+  #agent-app.ns-composed-app:not([data-dev="true"]) [data-ns-slot="agents"] { height: auto; }
   /* On a phone, each detail goes under its label, so an email is not split. */
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
