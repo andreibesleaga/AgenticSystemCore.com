@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { liveCheck, checkerRuns, NODES, W3ID, REGISTRIES } from './live-check.mjs';
+import { liveCheck, checkerRuns, partnersOf, NODES, W3ID, REGISTRIES } from './live-check.mjs';
 
 const NOW = new Date('2026-10-10T12:00:00Z');
 const PAGE = '<!doctype html>\n<html lang="en"><head><title>Page</title></head><body><p>Run printf to write a contact line.</p></body></html>\n';
@@ -228,6 +228,44 @@ test('an agent network: the manifest lists it, its file answers for other sites,
   const closed = recording(t);
   closed.map.set(closed.at(STANDARDS, '/agents/standards_map.network.json'), response(200, { 'strict-transport-security': 'max-age=1' }, '{}'));
   assert.match(fails(await run(closed)).map(x => x.message).join('\n'), /no Access-Control-Allow-Origin: \*, so other sites cannot load the network/);
+});
+
+test('a partner site by another author that stops answering is a warning, never a failure', async t => {
+  const PARTNER = 'https://partner.example/app/helper';
+  const open = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
+  const manifest = JSON.stringify({ networks: [{ name: 'helper', hocon: './helper.network.json' }] });
+  const calling = () => {
+    const r = recording(t);
+    r.map.set(r.at(MAIN, '/desk/brief_desk.network.json'), response(200, { ...open, 'strict-transport-security': 'max-age=1' }, JSON.stringify({
+      tools: [{ name: 'front', tools: ['outside', `${DEMO.base}agents/pattern_cards`] }, { name: 'outside', tools: [PARTNER, PARTNER] }],
+    })));
+    r.map.set('https://partner.example/app/agent-manifest.json', response(200, open, manifest));
+    r.map.set('https://partner.example/app/helper.network.json', response(200, open, '{"tools":[]}'));
+    return r;
+  };
+  const partner = report => report.results.filter(x => x.check === 'partner sites');
+
+  const good = calling();
+  assert.deepEqual(partner(await run(good)).map(x => [x.node, x.severity]), [['main site', 'pass']]); // once, and our own node is not a partner
+
+  const M = 'https://partner.example/app/agent-manifest.json';
+  const F = 'https://partner.example/app/helper.network.json';
+  for (const [url, answer, says] of [
+    [M, null, /its manifest cannot be read: no recording/],
+    [M, response(404, open), /its manifest answers 404, not 200/],
+    [M, response(200, {}, manifest), /its manifest has no Access-Control-Allow-Origin/],
+    [M, response(200, open, '<html>'), /its manifest is not JSON/],
+    [M, response(200, open, '{"networks":[{"name":"other","hocon":"./o.json"}]}'), /lists no network named helper/],
+    [F, response(500, open), /its network file answers 500, not 200/],
+  ]) {
+    const r = calling();
+    if (answer) r.map.set(url, answer); else r.map.delete(url);
+    const report = await run(r);
+    assert.deepEqual(fails(report), [], String(says));
+    assert.deepEqual(partner(report).map(x => x.severity), ['warn'], String(says));
+    assert.match(partner(report)[0].message, says);
+  }
+  assert.deepEqual(partnersOf('not JSON'), []);
 });
 
 test('a failed checker fails the run; checkers that did not run fail only when they are required', async t => {

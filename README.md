@@ -70,9 +70,10 @@ node scripts/live-check.mjs                                             # read-o
 
 ## Connected with
 
-The Brief Desk page (`/desk/`) runs an Open Agentic Web agent network with two partner networks,
+The Brief Desk page (`/desk/`) runs an Open Agentic Web agent network with two partner networks by the same author,
 https://patterns.agenticsystemcore.com/agents/pattern_cards and
-https://standards.agenticsystemcore.com/agents/standards_map. Its bridge shares passage search,
+https://standards.agenticsystemcore.com/agents/standards_map, and five by others: CiteGuard Desk, Agent
+Customs, Pinned, Rayo and Agent News ([desk/README.md](desk/README.md)). Its bridge shares passage search,
 reading with the digest check, and the citation check with any calling site, so another site can add
 `https://agenticsystemcore.com/desk/brief_desk` as a partner without a change here. The engine's MCP
 server is in the MCP Registry as `io.github.andreibesleaga/agentic-system-core`; the profile URI is in

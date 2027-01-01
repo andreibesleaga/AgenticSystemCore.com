@@ -19,6 +19,8 @@
 //     AGSC-11-05);
 //   - no Network Error Logging (`NEL`, `Report-To`) or speculation rules header from the edge
 //     network, unless the node's own statements name it (then a warning);
+//   - the agent network of each node, and the networks by other authors that it calls. Those are
+//     not ours to repair, so one that stops answering is a warning and never a failure;
 //   - on this site, once its committed output has the query page: one policy on `/query/`, with
 //     'wasm-unsafe-eval', and the query engine served as application/wasm (AGSC-06-39);
 //   - `/.well-known/security.txt` expires more than 60 days ahead (RFC 9116 §2.5.5);
@@ -96,6 +98,38 @@ const EDGE_HEADERS = [
 const EXPIRES_DAYS = 60;
 const REPORT_MONTHS = 2;
 const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * The networks of other authors that a network file calls: every address among its agents'
+ * `tools` that is on none of this project's nodes.
+ *
+ * @param {string} text the network file
+ * @returns {string[]}
+ */
+export function partnersOf(text) {
+  let root;
+  try { root = JSON.parse(text); } catch { return []; }
+  const agents = root && Array.isArray(root.tools) ? root.tools : [];
+  const called = agents.flatMap(a => (a && Array.isArray(a.tools) ? a.tools : []));
+  const outside = called.filter(t => typeof t === 'string' && t.startsWith('https://') && !NODES.some(n => t.startsWith(n.base)));
+  return [...new Set(outside)];
+}
+
+/** Why a partner's network cannot be called from a page here, or '' when it can. */
+async function partnerProblem(address, read) {
+  const fault = r => (r.error !== undefined ? `cannot be read: ${r.error}`
+    : r.status !== 200 ? `answers ${r.status}, not 200`
+      : (r.headers['access-control-allow-origin'] || '') !== '*' ? 'has no Access-Control-Allow-Origin: *' : '');
+  const manifestUrl = new URL('agent-manifest.json', address).href;
+  const manifest = await read(manifestUrl);
+  if (fault(manifest)) return `its manifest ${fault(manifest)}`;
+  const name = address.split('/').pop();
+  let entry;
+  try { entry = (JSON.parse(manifest.body.toString('utf8')).networks || []).find(n => n.name === name); } catch { return 'its manifest is not JSON'; }
+  if (!entry || typeof entry.hocon !== 'string' || !entry.hocon) return `its manifest lists no network named ${name} with a file`;
+  const file = await read(new URL(entry.hocon, manifestUrl).href);
+  return fault(file) ? `its network file ${fault(file)}` : '';
+}
 
 /**
  * Run every check with the reader given. Nothing here reads the network, the clock or the
@@ -255,6 +289,10 @@ export async function liveCheck({ get, now, committedRoot, checkers, requireChec
           if (usable(fileRoute, file, 'agent network')) {
             const open = (file.headers['access-control-allow-origin'] || '') === '*' && (r.headers['access-control-allow-origin'] || '') === '*';
             add(node.name, 'agent network', open ? 'pass' : 'fail', open ? `${address}: the manifest lists it and its file answers, both readable from other sites` : `${manifestRoute} or ${fileRoute}: no Access-Control-Allow-Origin: *, so other sites cannot load the network`);
+            for (const partner of partnersOf(file.body.toString('utf8'))) {
+              const problem = await partnerProblem(partner, read);
+              add(node.name, 'partner sites', problem ? 'warn' : 'pass', problem ? `${partner}: ${problem}; the assistant offers this site to visitors` : `${partner}: its manifest lists the network and its file answers, both readable from here`);
+            }
           }
         }
       }
