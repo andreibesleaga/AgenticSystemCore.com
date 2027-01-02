@@ -25,7 +25,7 @@ class SiteActions {
     return {
       type: "string",
       enum: SiteActions.nodeIds(),
-      description: "The node to use: an id from website_get_desk_state. Only nodes with allowed true can be read.",
+      description: "An id from website_get_desk_state whose allowed is true.",
     };
   }
 
