@@ -61,17 +61,34 @@
 #agent-app .ns-w-toggle { font-size: 13px; }
 /* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
 #agent-app button { margin: 0; }
-/* Chat choices are buttons with a light background. A site's button color can hide their
-   titles. */
-#agent-app .ns-w-choice { color: var(--ns-fg); }
 /* A site's button:hover background also reaches the runtime's plain buttons, behind
    their dark text. Keep the runtime's own backgrounds. */
 #agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover { background: transparent; }
-#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
-/* The runtime's message rule hides the partner consent card's own background, and its
+#agent-app .ns-w-choice:disabled:hover { background: var(--desk-soft); }
+/* The runtime paints these parts for a light page only. In the dark theme their text
+   follows the page and would be light on light, so each part gets a colour per theme. */
+#agent-app .ns-anode,
+#agent-app .ns-widget,
+#agent-app .ns-modal-card,
+#agent-app .ns-tbox:not(.leaf, .active) { background: var(--desk-surface); color: var(--ns-fg); }
+#agent-app .ns-w-choice,
+#agent-app .ns-mact,
+#agent-app .ns-modal-card pre { background: var(--desk-soft); color: var(--ns-fg); }
+#agent-app .ns-modal-close { color: var(--ns-muted); }
+/* The runtime's message rule also hides the partner consent card's own background, and its
    Decline label then has too little contrast. */
-#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-consent { background: var(--desk-ask); color: var(--ns-fg); }
+#agent-app .ns-consent-req { color: var(--ns-muted); }
+#agent-app .ns-consent-actions button.ghost,
+#agent-app .ns-hint.warn { color: var(--desk-warn); }
+#agent-app .ns-consent-done { color: var(--desk-ok); }
+#agent-app .ns-key-help a,
+#agent-app a[data-ns-provider] { color: var(--link); }
+/* The Developer view keeps its light rows, tinted by kind, with dark text in both themes. */
+#agent-app .ns-row,
+#agent-app .ns-node.origin,
+#agent-app .ns-tbox.active { --ns-muted: #5c5c5c; color: #1a1a1a; }
 /* While a consent card waits, the status line above it already says "Contacting", though
    nothing has been sent. Hide it until the visitor answers. */
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
@@ -111,9 +128,9 @@ body > dialog button { margin-right: 8px; }
 /* ------------------------------------------------------------------ the page's own parts
    Colours are the site's tokens (assets/site.css), so the light and the dark scheme both follow.
    One card style, one button style, and one filled button per block for its main action. */
-:root { --desk-on-accent: #fff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --desk-on-accent: #0f1115; } }
-:root[data-theme="dark"] { --desk-on-accent: #0f1115; }
+:root { --desk-on-accent: #fff; --desk-surface: #fff; --desk-soft: #f6f7f9; --desk-ask: #fffbeb; --desk-warn: #b45309; --desk-ok: #166534; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-warn: #fbbf24; --desk-ok: #4ade80; } }
+:root[data-theme="dark"] { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-warn: #fbbf24; --desk-ok: #4ade80; }
 
 /* The four parts of the page, as links. */
 .desk-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin: 1rem 0; }
