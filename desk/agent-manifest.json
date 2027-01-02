@@ -18,6 +18,7 @@
         "Add the passage that defines a Cluster to my brief, then discard the brief.",
         "Ask the Standards Map to write a proposal: its card on robots.txt should link to the errata page of RFC 9309. The page is https://www.rfc-editor.org/errata/rfc9309",
         "Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
+        "Ask PkgPulse Desk whether the npm package lodash 4.17.20 has known security problems.",
         "Publish a new item on this node for me."
       ]
     }
@@ -31,10 +32,24 @@
     "https://patterns.agenticsystemcore.com",
     "https://standards.agenticsystemcore.com",
     "https://citeguard-desk.netlify.app",
+    "https://replication-desk.pages.dev",
+    "https://news.packetwraith.site",
+    "https://wayfareroasis.org",
+    "https://lex.banksyai.com",
     "https://montbaga.github.io",
     "https://kaushik-srinivasan.github.io",
     "https://akshit9162.github.io",
-    "https://news.packetwraith.site"
+    "https://agent-atlas-phi.vercel.app",
+    "https://retrofit.thecreativetoken.com",
+    "https://connectknot.com",
+    "https://zheniaterehanew-ui.github.io",
+    "https://trial-readout.pages.dev",
+    "https://flightrights-desk.bedir-ai.workers.dev",
+    "https://degreepath-commons.pages.dev",
+    "https://deadline-desk-agent.pages.dev",
+    "https://yyewan.github.io",
+    "https://lingo-bridge-271272218381.us-central1.run.app",
+    "https://brandosabatini.github.io"
   ],
   "peer_policy": {
     "mode": "closed",

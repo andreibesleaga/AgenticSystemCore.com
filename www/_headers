@@ -186,7 +186,7 @@
 
 /desk/
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src https://akshit9162.github.io https://citeguard-desk.netlify.app https://kaushik-srinivasan.github.io https://montbaga.github.io https://news.packetwraith.site https://patterns.agenticsystemcore.com https://standards.agenticsystemcore.com; worker-src 'self' blob:
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src https://agent-atlas-phi.vercel.app https://akshit9162.github.io https://brandosabatini.github.io https://citeguard-desk.netlify.app https://connectknot.com https://deadline-desk-agent.pages.dev https://degreepath-commons.pages.dev https://flightrights-desk.bedir-ai.workers.dev https://kaushik-srinivasan.github.io https://lex.banksyai.com https://lingo-bridge-271272218381.us-central1.run.app https://montbaga.github.io https://news.packetwraith.site https://patterns.agenticsystemcore.com https://replication-desk.pages.dev https://retrofit.thecreativetoken.com https://standards.agenticsystemcore.com https://trial-readout.pages.dev https://wayfareroasis.org https://yyewan.github.io https://zheniaterehanew-ui.github.io; worker-src 'self' blob:
 
 /desk/bridge/*
   ! X-Frame-Options

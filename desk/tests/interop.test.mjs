@@ -24,6 +24,8 @@ const ROOT = path.resolve(HERE, "..", "..");
 const SITE = "https://agenticsystemcore.com";
 const PATTERNS = "https://patterns.agenticsystemcore.com";
 const STANDARDS = "https://standards.agenticsystemcore.com";
+/** The agents that ask sites by other authors, in the order of the network file. */
+const OUTSIDE = ["outside_sites", "agent_sites", "everyday_sites"];
 const DESK = `${SITE}/desk/brief_desk`;
 const STANDARDS_NET = `${STANDARDS}/agents/standards_map`;
 const KEY = "sk-test-not-a-real-key";
@@ -109,7 +111,7 @@ class Interop {
   }
 }
 
-test("6.1 the site publishes a three-agent network and a manifest the runtime accepts, with CORS on every public file", async () => {
+test("6.1 the site publishes a five-agent network and a manifest the runtime accepts, with CORS on every public file", async () => {
   const manifest = await Interop.json("desk/agent-manifest.json");
   const entry = manifest.networks[0];
   assert.equal(entry.name, "brief_desk");
@@ -119,7 +121,7 @@ test("6.1 the site publishes a three-agent network and a manifest the runtime ac
   assert.deepEqual(validateNetwork(network).errors, []);
   assert.equal(network.findFrontMan(), entry.front_man);
   const agents = config.tools.filter((t) => typeof t.instructions === "string");
-  assert.deepEqual(agents.map((t) => t.name), ["desk_assistant", "passage_reader", "outside_sites"]);
+  assert.deepEqual(agents.map((t) => t.name), ["desk_assistant", "passage_reader", ...OUTSIDE]);
   // The built site serves the same bytes, and the host sends CORS on each public file.
   for (const f of ["agent-manifest.json", "brief_desk.network.json", "links.json", "reader.js", "page.js", "bridge/bridge-actions.js", "bridge/agent-manifest.json"]) {
     assert.deepEqual(await readFile(path.join(ROOT, "www", "desk", f)), await readFile(path.join(ROOT, "desk", f)), `www/desk/${f} is not the source's bytes: rebuild the site.`);
@@ -375,10 +377,13 @@ test("each partner site by another author is named in the same four places", asy
   const manifest = JSON.parse(await readFile(path.join(ROOT, "desk", "agent-manifest.json"), "utf8"));
   const section = await readFile(path.join(ROOT, "desk", "section.html"), "utf8");
   const own = [PATTERNS, STANDARDS];
-  const outside = config.tools.find((t) => t.name === "outside_sites");
+  const agents = OUTSIDE.map((name) => config.tools.find((t) => t.name === name));
   const list = section.slice(section.indexOf('id="desk-partners"'), section.indexOf("</details>", section.indexOf('id="desk-partners"')));
-  assert.ok(outside.tools.length > 0 && outside.tools.every((t) => t.startsWith("https://")), "outside_sites asks partner sites only.");
-  for (const url of outside.tools) {
+  const urls = agents.flatMap((agent) => agent.tools);
+  assert.equal(new Set(urls).size, urls.length, "A partner site sits behind one agent only.");
+  assert.deepEqual(Object.keys(config.link_labels).filter((u) => !own.includes(new URL(u).origin)).sort(), [...urls].sort());
+  for (const outside of agents) for (const url of outside.tools) {
+    assert.ok(url.startsWith("https://"), `${outside.name} asks partner sites only.`);
     const home = /\((\S[^()]*), (https:\/\/[^()\s]+\/)\)/;
     const line = outside.instructions.split("\n").find((l) => l.startsWith(`- ${Interop.tool(url)} (`));
     assert.ok(line, `${url}: no instruction line names its tool.`);
@@ -387,13 +392,13 @@ test("each partner site by another author is named in the same four places", asy
     assert.equal(new URL(address).origin, new URL(url).origin);
     assert.ok(list.includes(`<a href="${address}">${name}</a>`), `${name}: not in the list on the page.`);
   }
-  const origins = [...new Set(outside.tools.map((u) => new URL(u).origin))];
+  const origins = [...new Set(urls.map((u) => new URL(u).origin))];
   assert.deepEqual([...manifest.allowed_peers].sort(), [...own, ...origins].sort());
-  assert.deepEqual(outside.allow, { to_downstream: { sly_data: [] }, to_upstream: { sly_data: [] } });
-  // The front agent reaches them only through that agent.
+  for (const agent of agents) assert.deepEqual(agent.allow, { to_downstream: { sly_data: [] }, to_upstream: { sly_data: [] } });
+  // The front agent reaches them only through those agents.
   const front = config.tools.find((t) => t.name === "desk_assistant");
-  assert.ok(front.tools.includes("outside_sites"));
-  for (const url of outside.tools) assert.ok(!front.tools.includes(url));
+  for (const name of OUTSIDE) assert.ok(front.tools.includes(name));
+  for (const url of urls) assert.ok(!front.tools.includes(url));
 });
 
 test("a partner that asks for a site's address gets none, and answers without it", async () => {

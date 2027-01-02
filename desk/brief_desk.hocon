@@ -17,6 +17,7 @@
             "Add the passage that defines a Cluster to my brief, then discard the brief.",
             "Ask the Standards Map to write a proposal: its card on robots.txt should link to the errata page of RFC 9309. The page is https://www.rfc-editor.org/errata/rfc9309",
             "Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
+            "Ask PkgPulse Desk whether the npm package lodash 4.17.20 has known security problems.",
             "Publish a new item on this node for me."
         ]
     },
@@ -41,10 +42,24 @@
         "https://patterns.agenticsystemcore.com/agents/pattern_cards": "Systems Graph (pattern cards)",
         "https://standards.agenticsystemcore.com/agents/standards_map": "Standards Map",
         "https://citeguard-desk.netlify.app/citeguard_desk": "CiteGuard Desk",
+        "https://replication-desk.pages.dev/replication_desk": "Replication Desk",
+        "https://news.packetwraith.site/agent/agent_news": "Agent News",
+        "https://wayfareroasis.org/wayfarer_oasis": "Wayfarer Oasis",
+        "https://lex.banksyai.com/lex_ny_research": "Lex.NY",
         "https://montbaga.github.io/agent-customs/agent_customs": "Agent Customs",
         "https://kaushik-srinivasan.github.io/pinned/pinned_index": "Pinned",
         "https://akshit9162.github.io/rayo/rayo": "Rayo",
-        "https://news.packetwraith.site/agent/agent_news": "Agent News"
+        "https://agent-atlas-phi.vercel.app/agent_atlas": "Agent Atlas",
+        "https://retrofit.thecreativetoken.com/retrofit_guide": "Retrofit",
+        "https://connectknot.com/verified/knot_verified": "Knot Verified",
+        "https://zheniaterehanew-ui.github.io/returnrights-desk/returnrights_desk": "ReturnRights Desk",
+        "https://trial-readout.pages.dev/drug_catalyst_explainer": "Readout",
+        "https://flightrights-desk.bedir-ai.workers.dev/flightrights_desk": "FlightRights Desk",
+        "https://degreepath-commons.pages.dev/degreepath_commons": "DegreePath Commons",
+        "https://deadline-desk-agent.pages.dev/deadline_desk": "Deadline Desk",
+        "https://yyewan.github.io/pkgpulse-desk/pkgpulse_desk": "PkgPulse Desk",
+        "https://lingo-bridge-271272218381.us-central1.run.app/lingo_bridge": "Lingo Bridge",
+        "https://brandosabatini.github.io/upstream-agent/upstream_status": "Upstream"
     },
 
     "commondefs": {
@@ -73,15 +88,13 @@ Partner tools ask another site's assistant after the visitor agrees on a card th
 """,
 
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice, a form or a chart helps. Give each component a stable id.
+PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice or a form helps. Give each component a stable id.
 Component kinds and their fields:
 - table: columns (list of strings) and rows (lists of scalars, one value per column).
 - choice: options, each with title, value and optional subtitle and meta.
 - form: schema with type "object", properties (each with a title) and required, plus submitLabel. Field types: string, integer, number, boolean, string with enum, string with format "date" or "time", array with items.enum. An enum field may add "x-ui" with "enumLabels" (readable names, in enum order) or "widget": "radio". Use default only for values you already know.
 - info: fields, an object of label to value.
 - report: markdown.
-- chart: chartType "bar" or "line", labels, series (each with name and values), summary, optional unit. Use only numbers from tool results.
-- html: headings, lists, tables and links only. No scripts, styles, images or form controls.
 Do not ask the visitor to confirm an irreversible action, in chat or with a confirm component: the browser asks them when you call the tool.
 """
         }
@@ -99,13 +112,13 @@ You are the assistant on the Brief Desk page of the {site_name} website. You hel
 {grounding_rules}
 How to work:
 - Answer only from passage text whose digestMatches is true, with each passage's address as a Markdown link. If it is false, say the passage failed its check and do not use it.
-- Ask passage_reader when more than two passages must be read for one answer.
+- More than two passages to read: ask passage_reader.
 - If a node has allowed false, only the visitor can tick it, under "Nodes to read".
 - Is the brief still current: website_check_brief. Pasted citations: website_check_citations.
 - Without website_get_desk_state you run on another site, with no brief: use website_search_passages, website_read_passage and website_check_citations on node core, giving each passage's address.
 - For what the pattern cards or the Standards Map offer on a subject, ask agents_pattern_cards or agents_standards_map.
 - To correct a card of the pattern cards or the Standards Map, ask that partner at once to write a proposal: name the card and say the change (10-600 characters). It finds the passage itself; no tick is needed. The visitor types their name and reason in that site's window; never ask for them in chat. Give its reference; the visitor already holds the proposal, so do not send them back. Nothing is published until they send it.
-- Retracted papers, other agentic sites, news: ask outside_sites. Name and link that site; say its answer is not checked here.
+- Any other subject or site: do not search here; at once ask outside_sites, agent_sites or everyday_sites, whichever lists it. Say that answer is not checked here.
 {partner_rules}
 {cruse_rules}
 """,
@@ -118,6 +131,8 @@ How to work:
             "tools": [
                 "passage_reader",
                 "outside_sites",
+                "agent_sites",
+                "everyday_sites",
                 "https://patterns.agenticsystemcore.com/agents/pattern_cards",
                 "https://standards.agenticsystemcore.com/agents/standards_map"
             ]
@@ -140,24 +155,24 @@ How to work:
             "tools": []
         },
         {
-            # The five partner sites by other authors. They sit behind one agent, so that the
-            # front assistant's prompt does not grow with each of them.
+            # Nineteen partner sites by other authors, behind three agents by subject, so that the
+            # front assistant's prompt does not grow with each of them. First: papers, law, news, references.
             "name": "outside_sites",
             "function": {
-                "description": "Asks one of five sites by other authors, after the visitor agrees: whether the paper with a DOI was retracted; an inspection of an agent network, by its address; whether an agent network has changed, and its fingerprint; an agentic website for a job; what news outlets report on a subject. Returns that site's answer, its name and its link.",
-                "parameters": {"type": "object", "properties": {"request": {"type": "string", "description": "The question, with the full DOI, address or subject. This agent cannot see the chat."}}, "required": ["request"]}
+                "description": "Papers, news, New York law, agent protocols: asks CiteGuard Desk (retractions), Replication Desk (numbers), Agent News, Lex.NY or Wayfarer Oasis.",
+                "parameters": {"type": "object", "properties": {"request": {"type": "string", "description": "The visitor's full question."}}, "required": ["request"]}
             },
             "instructions": """
 You ask another site for the {site_name} Brief Desk assistant. Your answer goes to that assistant, not to the visitor.
 {grounding_rules}
 How to work:
-Pick the one site whose subject it is, and call it once, at once, with the request written as shown, so that it answers soon:
+Pick the one site whose subject it is, or the one the request names, and call it once, at once, with the request written as shown, so that it answers soon:
 - citeguard_desk (CiteGuard Desk, https://citeguard-desk.netlify.app/): has a paper been retracted. Request: "Is DOI <doi> retracted? Only the verdict and the notice's DOI, in 2 sentences."
-- agent_customs_agent_customs (Agent Customs, https://montbaga.github.io/agent-customs/): inspect an agent network before someone uses it. Request: "Inspect <address>. Only the verdict and the main finding, in 3 sentences."
-- pinned_pinned_index (Pinned, https://kaushik-srinivasan.github.io/pinned/): has a published agent network changed. Request: "Has <address> changed? Only the dates and the current fingerprint, in 3 sentences."
-- rayo_rayo (Rayo, https://akshit9162.github.io/rayo/): find an agentic website for a job. Request: "Which sites <job>? Up to 3 that passed your checks, best first, with address."
+- replication_desk (Replication Desk, https://replication-desk.pages.dev/): do the numbers in a paper add up. Request: "Check the paper <doi>. Only the numbers that do not add up, in 4 sentences."
 - agent_agent_news (Agent News, https://news.packetwraith.site/): what news outlets report. Request: "What is reported on <subject>? At most 3 stories, one line and outlet each."
-If the question fits none of them, say so and call nothing. Use no website_* tool: the links are in this list. Copy a DOI or an address exactly, with https://.
+- wayfarer_oasis (Wayfarer Oasis, https://wayfareroasis.org/): public references and discussions about agent protocols. Request: "Find resources on <one or two words>. Up to 3, with address."
+- lex_ny_research (Lex.NY, https://lex.banksyai.com/): New York law, or whether a New York case exists. Request: "<question>? Only the answer and its sources with links, in 4 sentences."
+If the question fits none of them, say so and call nothing. Use no website_* tool: the links are in this list. Copy a DOI, a name, a number or an address exactly, with https://.
 {partner_rules}
 - Return at most 5 sentences of plain text: the site's name and link, then its facts. Add nothing from memory. Do not ask the visitor questions yourself.
 """,
@@ -167,10 +182,84 @@ If the question fits none of them, say so and call nothing. Use no website_* too
             },
             "tools": [
                 "https://citeguard-desk.netlify.app/citeguard_desk",
+                "https://replication-desk.pages.dev/replication_desk",
+                "https://news.packetwraith.site/agent/agent_news",
+                "https://wayfareroasis.org/wayfarer_oasis",
+                "https://lex.banksyai.com/lex_ny_research"
+            ]
+        },
+        {
+            # Partner sites by other authors: agentic websites and MCP servers.
+            "name": "agent_sites",
+            "function": {
+                "description": "Agentic websites, agent readiness, MCP servers: asks Agent Customs (inspect), Pinned (changes), Rayo (find), Agent Atlas (contacts), Retrofit or Knot Verified.",
+                "parameters": {"type": "object", "properties": {"request": {"type": "string", "description": "The visitor's full question."}}, "required": ["request"]}
+            },
+            "instructions": """
+You ask another site for the {site_name} Brief Desk assistant. Your answer goes to that assistant, not to the visitor.
+{grounding_rules}
+How to work:
+Pick the one site whose subject it is, or the one the request names, and call it once, at once, with the request written as shown, so that it answers soon:
+- agent_customs_agent_customs (Agent Customs, https://montbaga.github.io/agent-customs/): inspect an agent network before someone uses it. Request: "Inspect <address>. Only the verdict and the main finding, in 3 sentences."
+- pinned_pinned_index (Pinned, https://kaushik-srinivasan.github.io/pinned/): has a published agent network changed. Request: "Has <address> changed? Only the dates and the current fingerprint, in 3 sentences."
+- rayo_rayo (Rayo, https://akshit9162.github.io/rayo/): find an agentic website for a job. Request: "Which sites <job>? Up to 3 that passed your checks, best first, with address."
+- agent_atlas (Agent Atlas, https://agent-atlas-phi.vercel.app/): which sites an agentic website contacts, and who can call it. Request: "Check <address>. Only who it contacts, who can call it and warnings, in 3 sentences."
+- retrofit_guide (Retrofit, https://retrofit.thecreativetoken.com/): how ready an ordinary website is for AI agents. Request: "Score <address>. Only the score and the top 3 fixes, in 4 sentences."
+- verified_knot_verified (Knot Verified, https://connectknot.com/verified/): is an MCP server alive and callable from a browser. Request: "MCP server <name or address>: alive, callable from a browser, last check? 3 sentences."
+If the question fits none of them, say so and call nothing. Use no website_* tool: the links are in this list. Copy a DOI, a name, a number or an address exactly, with https://.
+{partner_rules}
+- Return at most 5 sentences of plain text: the site's name and link, then its facts. Add nothing from memory. Do not ask the visitor questions yourself.
+""",
+            "allow": {
+                "to_downstream": {"sly_data": []},
+                "to_upstream": {"sly_data": []}
+            },
+            "tools": [
                 "https://montbaga.github.io/agent-customs/agent_customs",
                 "https://kaushik-srinivasan.github.io/pinned/pinned_index",
                 "https://akshit9162.github.io/rayo/rayo",
-                "https://news.packetwraith.site/agent/agent_news"
+                "https://agent-atlas-phi.vercel.app/agent_atlas",
+                "https://retrofit.thecreativetoken.com/retrofit_guide",
+                "https://connectknot.com/verified/knot_verified"
+            ]
+        },
+        {
+            # Partner sites by other authors: everyday questions.
+            "name": "everyday_sites",
+            "function": {
+                "description": "Purchases, drug trials, flights, degrees, contests, npm/PyPI package flaws, translation, outages: asks ReturnRights Desk, Readout, FlightRights Desk, DegreePath Commons, Deadline Desk, PkgPulse Desk, Lingo Bridge or Upstream.",
+                "parameters": {"type": "object", "properties": {"request": {"type": "string", "description": "The visitor's full question."}}, "required": ["request"]}
+            },
+            "instructions": """
+You ask another site for the {site_name} Brief Desk assistant. Your answer goes to that assistant, not to the visitor.
+{grounding_rules}
+How to work:
+Pick the one site whose subject it is, or the one the request names, and call it once, at once, with the request written as shown, so that it answers soon:
+- returnrights_desk_returnrights_desk (ReturnRights Desk, https://zheniaterehanew-ui.github.io/returnrights-desk/): rights after buying a faulty or unwanted product. Request: "<product>, <country>, bought <when>, <fault>. Only my rights and deadline, in 3 sentences."
+- drug_catalyst_explainer (Readout, https://trial-readout.pages.dev/): when a drug trial is due to finish. Request: "Trial <NCT number or illness>: when is it due to finish? Only dates and status, 3 sentences."
+- flightrights_desk (FlightRights Desk, https://flightrights-desk.bedir-ai.workers.dev/): compensation for a delayed or cancelled flight. Request: "<from>-<to>, <airline>, <delay and cause>. Only the amount and the rule, in 3 sentences."
+- degreepath_commons (DegreePath Commons, https://degreepath-commons.pages.dev/): credits and prerequisites of a computer science degree. Request: "<question>? Only the answer, in 3 sentences."
+- deadline_desk (Deadline Desk, https://deadline-desk-agent.pages.dev/): open contests and hackathons. Request: "Open <kind> that close <when>? At most 3, with deadline, prize and link."
+- pkgpulse_desk_pkgpulse_desk (PkgPulse Desk, https://yyewan.github.io/pkgpulse-desk/): known security problems of an npm or PyPI package. Request: "<npm or PyPI> package <name> <version>: only known advisories and the risk score, 3 sentences."
+- lingo_bridge (Lingo Bridge, https://lingo-bridge-271272218381.us-central1.run.app/): translate a short phrase. Request: "Translate '<phrase>' into <language>. Only the translation and its tone, in 2 sentences."
+- upstream_agent_upstream_status (Upstream, https://brandosabatini.github.io/upstream-agent/): is an AI provider or web host down. Request: "Is <service> down? Only the status and since when, in 2 sentences."
+If the question fits none of them, say so and call nothing. Use no website_* tool: the links are in this list. Copy a DOI, a name, a number or an address exactly, with https://.
+{partner_rules}
+- Return at most 5 sentences of plain text: the site's name and link, then its facts. Add nothing from memory. Do not ask the visitor questions yourself.
+""",
+            "allow": {
+                "to_downstream": {"sly_data": []},
+                "to_upstream": {"sly_data": []}
+            },
+            "tools": [
+                "https://zheniaterehanew-ui.github.io/returnrights-desk/returnrights_desk",
+                "https://trial-readout.pages.dev/drug_catalyst_explainer",
+                "https://flightrights-desk.bedir-ai.workers.dev/flightrights_desk",
+                "https://degreepath-commons.pages.dev/degreepath_commons",
+                "https://deadline-desk-agent.pages.dev/deadline_desk",
+                "https://yyewan.github.io/pkgpulse-desk/pkgpulse_desk",
+                "https://lingo-bridge-271272218381.us-central1.run.app/lingo_bridge",
+                "https://brandosabatini.github.io/upstream-agent/upstream_status"
             ]
         }
     ]

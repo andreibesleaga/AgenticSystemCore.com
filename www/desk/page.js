@@ -45,6 +45,7 @@ export class BriefDesk extends PassageReader {
     "Add the passage that defines a Cluster to my brief, then discard the brief.",
     "Ask the Standards Map to write a proposal: its card on robots.txt should link to the errata page of RFC 9309. The page is https://www.rfc-editor.org/errata/rfc9309",
     "Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
+    "Ask PkgPulse Desk whether the npm package lodash 4.17.20 has known security problems.",
     "Publish a new item on this node for me."
   ];
 
@@ -70,8 +71,10 @@ export class BriefDesk extends PassageReader {
     this.lastSearch = null;
     this.shown = new Map(); // address -> digest of the passage each open dialog shows
     this.storage = options.storage === undefined ? BriefDesk.browserStorage(doc) : options.storage;
-    // Every site this page reads during the visit, shown under "Nodes to read".
+    // The sites of this visit, shown under "Nodes to read": those the page itself read, and
+    // those the assistant asked after the visitor agreed.
     this.contacted = new Set();
+    this.asked = new Set();
     const fetchText = this.fetchText;
     this.fetchText = async (url) => {
       this.contacted.add(new URL(url).host);
@@ -81,26 +84,29 @@ export class BriefDesk extends PassageReader {
   }
 
   /**
-   * Note a site the assistant may contact, once the visitor allowed it on the consent card.
+   * Note a site the assistant asks, once the visitor allowed it on the consent card.
    *
    * :param origin: The site's origin.
    */
   noteContact(origin) {
     try {
-      this.contacted.add(new URL(origin).host);
+      this.asked.add(new URL(origin).host);
     } catch {
       return;
     }
     this.renderActivity();
   }
 
-  /** Say which sites the page and its assistant have read during this visit. Nothing is stored. */
+  /** Say which sites were read or asked during this visit, and what each can receive. Nothing is stored. */
   renderActivity() {
-    const hosts = [...this.contacted].sort();
-    this.doc.getElementById("desk-activity").textContent = (hosts.length
-      ? `Sites read during this visit: ${hosts.join(", ")}. They get no key and nothing you typed.`
-      : "No site has been read yet during this visit.")
-      + " The AI provider you choose is shown under AI model settings.";
+    const list = (hosts) => [...hosts].sort().join(", ");
+    const read = this.contacted.size
+      ? `Sites read during this visit: ${list(this.contacted)}. They get no key and nothing you typed.`
+      : "No site has been read yet during this visit.";
+    const asked = this.asked.size
+      ? ` Sites the assistant asked after you agreed: ${list(this.asked)}. They get no key; words of the request on the card can reach their servers.`
+      : "";
+    this.doc.getElementById("desk-activity").textContent = `${read}${asked} The AI provider you choose is shown under AI model settings.`;
   }
 
   /**
