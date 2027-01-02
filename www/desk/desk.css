@@ -79,6 +79,7 @@
 /* The runtime's message rule also hides the partner consent card's own background, and its
    Decline label then has too little contrast. */
 #agent-app .ns-consent { background: var(--desk-ask); color: var(--ns-fg); }
+#agent-app .ns-linker { background: var(--desk-link); color: var(--ns-fg); }
 #agent-app .ns-consent-req { color: var(--ns-muted); }
 #agent-app .ns-consent-actions button.ghost,
 #agent-app .ns-hint.warn { color: var(--desk-warn); }
@@ -128,9 +129,9 @@ body > dialog button { margin-right: 8px; }
 /* ------------------------------------------------------------------ the page's own parts
    Colours are the site's tokens (assets/site.css), so the light and the dark scheme both follow.
    One card style, one button style, and one filled button per block for its main action. */
-:root { --desk-on-accent: #fff; --desk-surface: #fff; --desk-soft: #f6f7f9; --desk-ask: #fffbeb; --desk-warn: #b45309; --desk-ok: #166534; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-warn: #fbbf24; --desk-ok: #4ade80; } }
-:root[data-theme="dark"] { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-warn: #fbbf24; --desk-ok: #4ade80; }
+:root { --desk-on-accent: #fff; --desk-surface: #fff; --desk-soft: #f6f7f9; --desk-ask: #fffbeb; --desk-link: #f0f9ff; --desk-warn: #b45309; --desk-ok: #166534; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-link: #10212e; --desk-warn: #fbbf24; --desk-ok: #4ade80; } }
+:root[data-theme="dark"] { --desk-on-accent: #0f1115; --desk-surface: var(--bg-alt); --desk-soft: var(--bg-alt); --desk-ask: #2a2212; --desk-link: #10212e; --desk-warn: #fbbf24; --desk-ok: #4ade80; }
 
 /* The four parts of the page, as links. */
 .desk-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin: 1rem 0; }
