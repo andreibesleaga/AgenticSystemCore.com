@@ -391,6 +391,7 @@ test("each partner site by another author is named in the same four places", asy
     assert.equal(config.link_labels[url], name);
     assert.equal(new URL(address).origin, new URL(url).origin);
     assert.ok(list.includes(`<a href="${address}">${name}</a>`), `${name}: not in the list on the page.`);
+    assert.match(list, new RegExp(`data-ask="[^"]*${name.replace(/\./g, "\\.")}[^"]*" aria-label="Example question for ${name.replace(/\./g, "\\.")}"`), `${name}: no example question that names it.`);
   }
   const origins = [...new Set(urls.map((u) => new URL(u).origin))];
   assert.deepEqual([...manifest.allowed_peers].sort(), [...own, ...origins].sort());

@@ -49,6 +49,18 @@ export class BriefDesk extends PassageReader {
     "Publish a new item on this node for me."
   ];
 
+  /** What each sample question shows, in the same order, as the small label above its button. */
+  static SAMPLE_LABELS = [
+    "Answer from a passage",
+    "Find and cite",
+    "Ask a peer site",
+    "Cite, then discard",
+    "Propose a correction",
+    "Ask another site: papers",
+    "Ask another site: software",
+    "See what it refuses"
+  ];
+
   /**
    * :param doc: The document to render into.
    * :param options: nodes (a list of {id, label, origin}), the first being this page's own
@@ -386,6 +398,22 @@ export class BriefDesk extends PassageReader {
     }
   }
 
+  /**
+   * Why the brief cannot take a passage now: it holds it already, or it is full.
+   *
+   * :param address: The passage's address.
+   * :return: The refusal, or null when there is room for it.
+   */
+  refuseCard(address) {
+    if (this.cards.some((c) => c.address === address)) {
+      return { ok: false, reason: "That passage is already in the brief.", field: "passage" };
+    }
+    if (this.cards.length >= BriefDesk.BRIEF_LIMIT) {
+      return { ok: false, reason: `The brief holds ${BriefDesk.BRIEF_LIMIT} cards at most. Remove one first.`, field: "passage" };
+    }
+    return null;
+  }
+
   // ---------------------------------------------------------------- writes
 
   /**
@@ -409,11 +437,9 @@ export class BriefDesk extends PassageReader {
     if (shown !== undefined && shown !== record.digest) {
       return { ok: false, reason: "That passage has changed since it was shown to you, so it was not added. Ask again to see the new text.", field: "passage" };
     }
-    if (this.cards.some((c) => c.address === address)) {
-      return { ok: false, reason: "That passage is already in the brief.", field: "passage" };
-    }
-    if (this.cards.length >= BriefDesk.BRIEF_LIMIT) {
-      return { ok: false, reason: `The brief holds ${BriefDesk.BRIEF_LIMIT} cards at most. Remove one first.`, field: "passage" };
+    const refusal = this.refuseCard(address);
+    if (refusal) {
+      return refusal;
     }
     if (this.nextCard > BriefDesk.LAST_CARD) {
       return { ok: false, reason: "This brief has used every card number. Copy it if you want to keep it, then discard it to start a new one.", field: "passage" };
@@ -428,11 +454,9 @@ export class BriefDesk extends PassageReader {
     }
     // The checks above waited for the file and the digest; another add or a discard may
     // have changed the brief meanwhile, so check the brief again just before changing it.
-    if (this.cards.some((c) => c.address === address)) {
-      return { ok: false, reason: "That passage is already in the brief.", field: "passage" };
-    }
-    if (this.cards.length >= BriefDesk.BRIEF_LIMIT) {
-      return { ok: false, reason: `The brief holds ${BriefDesk.BRIEF_LIMIT} cards at most. Remove one first.`, field: "passage" };
+    const late = this.refuseCard(address);
+    if (late) {
+      return late;
     }
     const card = {
       card: `c${this.nextCard}`,
@@ -782,21 +806,60 @@ export class BriefDesk extends PassageReader {
     return { ok: true, needsKey: this.doc.getElementById("agent-app").getAttribute("data-needs-key") === "true" };
   }
 
-  /** Draw the sample questions as buttons. */
+  /**
+   * Put a question in the chat box and say what to do next.
+   *
+   * :param text: The question.
+   */
+  offerQuestion(text) {
+    const asked = this.askSample(text);
+    this.doc.getElementById("desk-samples-status").textContent = !asked.ok ? asked.reason : asked.needsKey
+      ? "The question is in the chat box. Add your key in AI model settings below, then press Send."
+      : "The question is in the chat box. Press Send.";
+  }
+
+  /** Draw the sample questions as buttons, each under a label that says what it shows. */
   renderSamples() {
-    const status = this.doc.getElementById("desk-samples-status");
-    this.doc.getElementById("desk-samples").replaceChildren(...BriefDesk.SAMPLES.map((text) => {
+    this.doc.getElementById("desk-samples").replaceChildren(...BriefDesk.SAMPLES.map((text, i) => {
       const item = this.element("li");
       const button = this.element("button", text, { type: "button" });
-      button.addEventListener("click", () => {
-        const asked = this.askSample(text);
-        status.textContent = !asked.ok ? asked.reason : asked.needsKey
-          ? "The question is in the chat box. Add your key in AI model settings below, then press Send."
-          : "The question is in the chat box. Press Send.";
-      });
-      item.append(button);
+      button.addEventListener("click", () => this.offerQuestion(text));
+      item.append(button, this.element("span", BriefDesk.SAMPLE_LABELS[i], { class: "desk-tag" }));
       return item;
     }));
+  }
+
+  /** Connect the examples written in the page: searches, questions per site, and the settings button. */
+  connectExamples() {
+    // One listener per list; the button that was pressed carries the words.
+    const onExample = (id, attribute, run) => {
+      this.doc.getElementById(id).addEventListener("click", (event) => {
+        const button = event.target?.closest?.(`[${attribute}]`);
+        if (button) {
+          run(button.getAttribute(attribute));
+        }
+      });
+    };
+    onExample("desk-words", "data-search", (words) => {
+      this.doc.getElementById("desk-query").value = words;
+      this.doc.getElementById("desk-node").value = "core";
+      return this.runSearch(words, "core");
+    });
+    onExample("desk-partners", "data-ask", (text) => this.offerQuestion(text));
+    this.doc.getElementById("desk-open-settings").addEventListener("click", () => this.openSettings());
+  }
+
+  /** Open the runtime's AI model settings and put the cursor in the key field. */
+  openSettings() {
+    const panel = this.doc.querySelector("#agent-app .ns-settings");
+    const field = this.doc.querySelector("#ns-key");
+    if (!panel || !field) {
+      this.doc.getElementById("desk-samples-status").textContent = "The settings are not ready yet. If this stays, reload the page.";
+      return;
+    }
+    panel.open = true;
+    field.focus();
+    field.scrollIntoView?.({ block: "center" });
   }
 
   // ---------------------------------------------------------------- rendering
@@ -837,6 +900,16 @@ export class BriefDesk extends PassageReader {
     return marks[card.check] || " ✓ digest matches";
   }
 
+  /**
+   * The graph explorer, with the peers read, opened at a card's article.
+   *
+   * :param address: A passage address.
+   * :return: The link on this site.
+   */
+  static graphLink(address) {
+    return `/graph/?depth=1&node=${encodeURIComponent(address.split("#")[0])}`;
+  }
+
   /** Draw the brief, its count and the node list from the state. */
   render() {
     const list = this.doc.getElementById("desk-brief");
@@ -849,9 +922,10 @@ export class BriefDesk extends PassageReader {
         this.element("p", card.excerpt),
         this.element("p", `From ${card.nodeLabel}. Card ${card.card}.`, { class: "desk-meta" }),
       );
+      const graph = this.element("a", "Open in the graph", { href: BriefDesk.graphLink(card.address), "aria-label": `Open "${card.title}" in the graph` });
       const button = this.element("button", "Remove", { type: "button" });
       button.addEventListener("click", () => this.remove({ card: card.card }));
-      item.append(button);
+      item.append(button, graph);
       return item;
     });
     list.replaceChildren(...items);
@@ -1003,6 +1077,7 @@ export class BriefDesk extends PassageReader {
     });
     this.connectFirstMinute();
     this.renderSamples();
+    this.connectExamples();
     this.render();
     this.renderActivity();
     this.checkLinkedBrief();

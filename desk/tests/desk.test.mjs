@@ -633,6 +633,31 @@ test("the citation check's results match its declared output schema, and the pag
   assert.match(document.getElementById("desk-activity").textContent, new RegExp(new URL(FIXTURES.node).host.replace(/\./g, "\\.") + "|localhost"));
 });
 
+test("the examples in the page run a search or fill the chat box, and every sample has its label", async () => {
+  const page = BriefDesk.page;
+  assert.equal(BriefDesk.SAMPLE_LABELS.length, BriefDesk.SAMPLES.length);
+  const pressed = (attribute, value) => ({ target: { closest: (selector) => (selector === `[${attribute}]` ? { getAttribute: () => value } : null) } });
+  await document.getElementById("desk-words").dispatch("click", pressed("data-search", "k7k ledger"));
+  assert.equal(document.getElementById("desk-query").value, "k7k ledger");
+  await page.runSearch("k7k ledger", "core");
+  assert.ok(document.getElementById("desk-results").children.length > 0);
+  const offered = [];
+  const offer = page.offerQuestion;
+  page.offerQuestion = (text) => offered.push(text);
+  try {
+    document.getElementById("desk-partners").dispatch("click", pressed("data-ask", "Ask Rayo."));
+    document.getElementById("desk-partners").dispatch("click", { target: { closest: () => null } });
+  } finally {
+    page.offerQuestion = offer;
+  }
+  assert.deepEqual(offered, ["Ask Rayo."]);
+});
+
+test("a card links to its article in the graph explorer, with the peers read", () => {
+  assert.equal(BriefDesk.graphLink("https://agenticsystemcore.com/concepts/bundle/#chunk-3bb4f25f4fb8a70b"),
+    "/graph/?depth=1&node=https%3A%2F%2Fagenticsystemcore.com%2Fconcepts%2Fbundle%2F");
+});
+
 test("the page tells a site it read from a site the assistant asked, and what each can receive", async () => {
   const page = new BriefDesk(document, { storage: null });
   const said = () => document.getElementById("desk-activity").textContent;

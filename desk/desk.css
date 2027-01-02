@@ -108,44 +108,107 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dd { margin-bottom: 8px; }
 }
 
-/* The page's own parts. */
-.desk-nodes { border: 1px solid var(--rule); padding: 0.5rem 1rem; margin: 1rem 0; }
-.desk-nodes label { display: block; margin: 0.25rem 0; }
-.desk-search { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+/* ------------------------------------------------------------------ the page's own parts
+   Colours are the site's tokens (assets/site.css), so the light and the dark scheme both follow.
+   One card style, one button style, and one filled button per block for its main action. */
+:root { --desk-on-accent: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --desk-on-accent: #0f1115; } }
+:root[data-theme="dark"] { --desk-on-accent: #0f1115; }
+
+/* The four parts of the page, as links. */
+.desk-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.desk-jump a { display: block; padding: 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; text-decoration: none; }
+.desk-jump a strong { display: block; color: var(--link); font-size: 1rem; }
+.desk-jump a:hover { border-color: var(--accent); background: var(--bg-alt); }
+
+/* Blocks. */
+.desk-try, .desk-panel, .desk-nodes { border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.desk-try { background: var(--bg-alt); border-top: 4px solid var(--accent); }
+.desk-try h2, .desk-panel h2 { margin-top: 0; }
+.desk-nodes { padding-top: 0.5rem; }
+.desk-nodes legend { padding: 0 0.4rem; font-weight: 600; }
+.desk-nodes label { display: block; margin: 0.25rem 0; padding: 0.15rem 0; }
+.desk-nodes p:last-child, .desk-panel > p:last-child { margin-bottom: 0; }
+
+/* Three facts about the page. */
+.desk-facts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem 1.5rem; margin: 1.25rem 0; }
+.desk-facts li { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--accent); font-size: 0.95rem; }
+.desk-facts strong { display: block; }
+
+/* Numbered steps as cards. */
+.desk-steps li { margin: 0.5rem 0; }
+.desk-cards { list-style: none; counter-reset: desk-step; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.desk-cards > li { counter-increment: desk-step; margin: 0; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: 0.95rem; }
+.desk-cards > li::before { content: counter(desk-step); display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--accent); color: var(--desk-on-accent); font-weight: 700; font-size: 0.9rem; }
+.desk-cards > li > button { display: block; width: 100%; margin: 0 0 0.5rem; padding-left: 0.4rem; padding-right: 0.4rem; font-size: 0.92rem; }
+.desk-cards > li > strong + button { margin-top: 0.5rem; }
+
+/* Search. */
+.desk-search { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0 0.5rem; }
 .desk-search input[type="search"] { flex: 1 1 16rem; min-width: 10rem; }
-.desk-list { padding-left: 1.5rem; }
-.desk-list li { margin: 0 0 1rem; padding: 0.5rem 0.75rem; border: 1px solid var(--rule); background: var(--bg-alt); }
+.desk-search input[type="search"], .desk-search select { font: inherit; min-height: 2.5rem; padding: 0.35rem 0.7rem; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); color: var(--fg); max-width: 100%; }
+.desk-words { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; align-items: center; margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); }
+
+/* Results, cards of the brief, check results. */
+.desk-list { padding: 0; list-style: none; }
+.desk-list li { margin: 0 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-alt); overflow-wrap: anywhere; }
 .desk-list li p { margin: 0.25rem 0; }
+.desk-list li button { margin: 0.25rem 1rem 0.25rem 0; }
 .desk-ok { color: var(--fg); font-weight: 600; }
 /* A failed check is said in words and a cross; the rule on the left does not carry it alone. */
 .desk-bad { color: var(--fg); font-weight: 600; border-left: 4px solid currentColor; padding-left: 0.5rem; }
-.desk-saved { margin: 1rem 0; }
-.desk-saved textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 0.85em; }
+.desk-saved textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 0.85em; border: 1px solid var(--control); border-radius: 8px; padding: 0.5rem; background: var(--bg); color: var(--fg); }
 .desk-meta { color: var(--muted); font-size: 0.9em; }
-.desk-buttons button { margin-right: 0.5rem; }
+.desk-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.desk-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; }
+.desk-try-result { padding-left: 1.25rem; margin: 0.5rem 0; }
+.desk-try-result li { margin: 0.25rem 0; overflow-wrap: anywhere; }
+#desk-try-status:not(:empty), #desk-samples-status:not(:empty) { padding: 0.5rem 0.9rem; border-left: 3px solid var(--accent); background: var(--bg); font-weight: 600; }
 
-/* The first minute: three buttons that need no key, and a recorded run. */
-.desk-try { border: 1px solid var(--rule); background: var(--bg-alt); padding: 0.5rem 1rem; margin: 1rem 0; }
-.desk-steps li { margin: 0.5rem 0; }
-.desk-steps button { margin-right: 0.25rem; }
+/* Parts that open. */
+.desk-recorded, .desk-saved { margin: 0.75rem 0; border: 1px solid var(--rule); border-radius: 12px; padding: 0 1rem; background: var(--bg); }
+.desk-recorded > summary, .desk-saved > summary { padding: 0.65rem 0; cursor: pointer; font-weight: 600; }
+.desk-recorded[open], .desk-saved[open] { padding-bottom: 0.75rem; }
+.desk-recorded > summary:focus-visible, .desk-saved > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .desk-recorded dl { display: grid; grid-template-columns: fit-content(20%) 1fr; gap: 4px 12px; }
 .desk-recorded dt { font-weight: 600; }
 .desk-recorded dd { margin: 0; overflow-wrap: anywhere; }
-/* Sample questions: one button per line, wrapped text, so a phone shows the whole question. */
-.desk-samples { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.desk-samples button { text-align: left; white-space: normal; }
+
+/* Questions: a button with the whole question, and what it shows under it. */
+.desk-samples { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.75rem; }
+.desk-samples li { margin: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; }
+.desk-samples button { text-align: left; white-space: normal; overflow-wrap: anywhere; flex: 1; font-weight: 500; }
+.desk-tag { color: var(--muted); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; }
+
+/* The other sites, each with an example. */
+.desk-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; }
+.desk-grid li { margin: 0; padding: 0.75rem 0.9rem; border: 1px solid var(--rule); border-radius: 12px; font-size: 0.93rem; display: flow-root; }
+.desk-grid li button { display: block; margin-top: 0.5rem; }
+
+/* Buttons. The runtime's own buttons inside #agent-app keep the runtime's style. */
+.desk-try button, .desk button, .desk-steps button, .desk-samples button, .desk-grid button, .desk-go {
+  font: inherit; font-size: 0.95rem; font-weight: 600; min-height: 2.25rem; padding: 0.35rem 0.85rem;
+  border: 1px solid var(--control); border-radius: 8px; background: var(--bg); color: var(--fg); cursor: pointer;
+}
+.desk-samples button { font-weight: 500; }
+.desk-words button, .desk-grid button { font-size: 0.875rem; min-height: 1.9rem; padding: 0.15rem 0.75rem; border-radius: 999px; }
+.desk-try button:hover, .desk button:hover, .desk-steps button:hover, .desk-samples button:hover, .desk-grid button:hover { border-color: var(--accent); background: var(--bg-alt); }
+/* The main action of each block. */
+.desk-try .desk-steps button, .desk-steps #desk-open-settings, #desk-search-form button, .desk-go { background: var(--accent); border-color: var(--accent); color: var(--desk-on-accent); text-decoration: none; }
+.desk-try .desk-steps button:hover, .desk-steps #desk-open-settings:hover, #desk-search-form button:hover, .desk-go:hover { background: var(--accent); border-color: var(--fg); text-decoration: underline; }
+
+/* The assistant's state, and a shorter chat until there is a key. */
+.desk-state { display: inline-block; padding: 0.3rem 0.9rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg-alt); font-size: 0.9rem; font-weight: 600; }
+#agent-app[data-needs-key="true"].ns-composed-app [data-ns-slot="chat"],
+#agent-app[data-needs-key="true"].ns-composed-app [data-ns-slot="agents"] { height: clamp(320px, 50vh, 400px); }
+
 @media (max-width: 760px) {
   .desk-recorded dl { grid-template-columns: 1fr; gap: 0; }
   .desk-recorded dd { margin-bottom: 8px; }
+  .desk-try, .desk-panel, .desk-nodes { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .desk-jump { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .desk-buttons button { flex: 1 1 100%; }
 }
-
-/* The first-minute buttons are the page's main actions, and their results show in the block. */
-.desk-try button { font: inherit; font-weight: 600; padding: 0.3rem 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; }
-.desk-try button:hover, .desk-try button:focus-visible { background: var(--bg-alt); }
-.desk-try-result { padding-left: 1.25rem; margin: 0.5rem 0; }
-.desk-try-result li { margin: 0.25rem 0; overflow-wrap: anywhere; }
-
-/* Every button of the page in one style, so the page reads as one product. The runtime's own
-   buttons inside #agent-app keep the runtime's style. */
-.desk button, .assistant > .desk-samples button, .desk-saved button, .desk-buttons button { font: inherit; font-weight: 600; padding: 0.3rem 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; }
-.desk button:hover, .desk button:focus-visible, .desk-samples button:hover, .desk-samples button:focus-visible { background: var(--bg-alt); }
+@media (forced-colors: active) {
+  .desk-cards > li::before { border: 1px solid currentColor; }
+}

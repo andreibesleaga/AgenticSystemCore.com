@@ -5,6 +5,9 @@ publishes, checks each against the SHA-256 digest the node published for it, and
 brief of cited cards. An assistant of five agents does the same in the visitor's browser,
 on the AI provider and key the visitor chooses.
 
+[docs/brief-desk/](../docs/brief-desk/README.md) has the user guide, the architecture with diagrams, a developer guide and the
+maintenance steps. This file is the reference: what each file is, the commands, and where the copied code comes from.
+
 It follows the [Worldwide Agentic Web MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/fd872b9/docs/worldwide_agentic_web_mvp_spec.md)
 (Profile 0.2) and was built with that repository's `agentify-website` skill.
 

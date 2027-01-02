@@ -1,7 +1,13 @@
+<nav class="desk-jump" aria-label="Parts of this page">
+<a href="#desk-try"><strong>Try it</strong> three buttons, no key</a>
+<a href="#desk"><strong>Search and collect</strong> by hand, no key</a>
+<a href="#desk-graph"><strong>See the graph</strong> with its peers, no key</a>
+<a href="#assistant"><strong>Ask the assistant</strong> with your AI key</a>
+</nav>
 <section id="desk-try" class="desk-try" aria-labelledby="desk-try-heading">
 <h2 id="desk-try-heading">Try it now, with no key</h2>
 <p>For anyone who quotes a published page and needs to know later whether it still says the same. The buttons read only files this site publishes; nothing leaves your browser.</p>
-<ol class="desk-steps">
+<ol class="desk-steps desk-cards">
 <li><button type="button" id="desk-try-search">Search for "bundle"</button> finds passages in this site's published text.</li>
 <li><button type="button" id="desk-try-cite">Cite the first passage</button> adds it to your brief after checking its text against the digest the site published.</li>
 <li><button type="button" id="desk-try-example">Check a brief saved on 14 Oct</button> reads two cited passages again, one cited on 14 Oct 2026 and one cited now, and shows which has changed since, and how.</li>
@@ -26,7 +32,21 @@
 </details>
 <p><a href="#assistant">The assistant</a> needs your own key for an AI provider.</p>
 </section>
-<p>Ask a question, or search by hand. Every passage this page shows comes from a file a knowledge node publishes, and each one is checked against the digest that node published for it before it goes into your brief. A brief keeps those digests, so anyone can check later whether a cited passage has changed. The assistant below runs in your browser, on the AI provider and key you choose; this site has no application server behind it and never receives your key.</p>
+<ul class="desk-facts">
+<li><strong>Checked before it is cited.</strong> Every passage comes from a file a knowledge node publishes, and is compared with the digest that node published for it.</li>
+<li><strong>Checkable later.</strong> Your brief keeps those digests, so anyone can see whether a cited passage has changed.</li>
+<li><strong>Yours.</strong> No account and no application server. The brief and your AI key stay in this browser; the key goes only to the provider you choose.</li>
+</ul>
+<details class="desk-recorded">
+<summary>What the words mean: node, passage, digest, brief, card</summary>
+<dl>
+<dt>Node</dt><dd>A website that publishes its knowledge so that programs can read it too. This site is one.</dd>
+<dt>Passage</dt><dd>One piece of a node's text, with an address of its own.</dd>
+<dt>Digest</dt><dd>A fingerprint of a text (SHA-256). If the text changes, its digest changes.</dd>
+<dt>Brief</dt><dd>Your list of up to eight cited passages.</dd>
+<dt>Card</dt><dd>One passage in your brief, with its address and digest.</dd>
+</dl>
+</details>
 <section id="desk" class="desk" aria-labelledby="desk-heading" data-node-origin="https://agenticsystemcore.com">
 <h2 id="desk-heading">Search and collect</h2>
 <fieldset class="desk-nodes">
@@ -48,8 +68,12 @@
 </select>
 <button type="submit">Search</button>
 </form>
+<div id="desk-words" class="desk-words" role="group" aria-label="Example searches of this site">
+<span>Examples:</span> <button type="button" data-search="cluster">cluster</button> <button type="button" data-search="discovery document">discovery document</button> <button type="button" data-search="publish a node">publish a node</button> <button type="button" data-search="agent">agent</button>
+</div>
 <p id="desk-status" role="status"></p>
 <ol id="desk-results" class="desk-list"></ol>
+<div class="desk-panel">
 <h2 id="desk-brief-heading">Your brief</h2>
 <p id="desk-brief-count">The brief is empty. Search, then add passages.</p>
 <ol id="desk-brief" class="desk-list"></ol>
@@ -63,54 +87,74 @@
 <p id="desk-saved-status" role="status"></p>
 <ol id="desk-saved-results" class="desk-list"></ol>
 </details>
+</div>
+</section>
+<section id="desk-graph" class="desk-panel" aria-labelledby="desk-graph-heading">
+<h2 id="desk-graph-heading">See it as a graph</h2>
+<p>The same articles are published as a graph, so you can see what a cited passage connects to. Each card of your brief has a link that opens its article there.</p>
+<p class="desk-links"><a class="desk-go" href="/graph/?depth=1">Open the graph with its peers</a> <a href="/graph/?depth=1&amp;dim=3">The same in 3D</a> <a href="/graph/">This site only</a></p>
+<p class="desk-meta">With its peers, the explorer also reads the graph files of Systems Graph and Standards Map. Nothing is sent to them but the request for the file.</p>
 </section>
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <h2 id="assistant-heading">Ask the Brief Desk</h2>
 <p>The assistant searches the nodes you allowed, reads passages, checks each against its published digest, answers with the passage's address, and adds or removes cards when you ask.</p>
 <p class="assistant-note">Your messages and the passages the assistant reads go to the AI provider you choose in the settings below. You confirm anything that cannot be undone before it happens, and you are asked before another site's assistant is contacted.</p>
-<ol class="desk-steps">
-<li>Open AI model settings below and add a key. Tested routes: an Otari key alone (the panel fills in the rest), or an OpenRouter key with the model anthropic/claude-haiku-5.5 under Advanced settings.</li>
-<li>Pick a question; it goes into the chat box. Press Send.</li>
-<li>When the assistant asks to change your brief, or to contact another site, the page shows you what it will do first.</li>
+<ol class="desk-steps desk-cards">
+<li><strong>Add a key</strong> <button type="button" id="desk-open-settings">Open AI model settings</button> and connect a provider, or paste its key.</li>
+<li><strong>Pick a question</strong> below; it goes into the chat box. Press Send.</li>
+<li><strong>Decide</strong> when the page asks: before your brief changes, and before another site is contacted, it shows you what will happen.</li>
 </ol>
+<details id="desk-keys" class="desk-recorded">
+<summary>Which key can I use?</summary>
+<dl>
+<dt>Otari</dt><dd>Tested on this page. Select Connect with Otari for your region (US or EU), or paste a key; the panel fills in the rest.</dd>
+<dt>OpenRouter</dt><dd>Tested on this page with the model anthropic/claude-haiku-5.5. Connect with OpenRouter sets a model for you; with a pasted key, type the model under Advanced settings.</dd>
+<dt>Others</dt><dd>The panel also lists Google AI Studio, Groq, OpenAI and Anthropic, and says which offer a free tier. They were not tested here.</dd>
+<dt>No key</dt><dd>Everything above this section works without one.</dd>
+</dl>
+<p class="desk-meta">The provider bills you for what you use. To remove a key, select Delete setup under Advanced settings.</p>
+</details>
+<p id="assistant-status" class="desk-state" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+<h3>Questions to start with</h3>
 <ul id="desk-samples" class="desk-samples"></ul>
 <details id="desk-partners" class="desk-recorded">
-<summary>Other sites the assistant can ask, each after you agree</summary>
-<ul>
-<li><a href="https://patterns.agenticsystemcore.com/">Systems Graph</a> and <a href="https://standards.agenticsystemcore.com/">Standards Map</a>, by this site's author: what their cards say.</li>
+<summary>Other sites the assistant can ask, each after you agree (21, with an example for each)</summary>
+<p class="desk-meta"><strong>By this site's author</strong></p>
+<ul class="desk-grid">
+<li><a href="https://patterns.agenticsystemcore.com/">Systems Graph</a>: cards on how agent systems are designed. <button type="button" data-ask="Ask the Systems Graph what its cards say about agent memory." aria-label="Example question for Systems Graph">Example</button></li>
+<li><a href="https://standards.agenticsystemcore.com/">Standards Map</a>: documents an agent-readable site builds on. <button type="button" data-ask="Ask the Standards Map what it offers on robots.txt and AI usage preferences." aria-label="Example question for Standards Map">Example</button></li>
 </ul>
 <p class="desk-meta"><strong>Papers, law, news and references</strong></p>
-<ul>
-<li><a href="https://citeguard-desk.netlify.app/">CiteGuard Desk</a>: whether the paper behind a DOI has been retracted.</li>
-<li><a href="https://replication-desk.pages.dev/">Replication Desk</a>: whether the numbers printed in a paper add up.</li>
-<li><a href="https://news.packetwraith.site/">Agent News</a>: what news outlets report on a subject.</li>
-<li><a href="https://wayfareroasis.org/">Wayfarer Oasis</a>: references and discussions about agent protocols.</li>
-<li><a href="https://lex.banksyai.com/">Lex.NY</a>: New York law, and whether a New York case citation is real.</li>
+<ul class="desk-grid">
+<li><a href="https://citeguard-desk.netlify.app/">CiteGuard Desk</a>: whether the paper behind a DOI has been retracted. <button type="button" data-ask="Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted." aria-label="Example question for CiteGuard Desk">Example</button></li>
+<li><a href="https://replication-desk.pages.dev/">Replication Desk</a>: whether the numbers printed in a paper add up. <button type="button" data-ask="Ask Replication Desk whether the numbers in the paper 10.1371/journal.pone.0114876 add up." aria-label="Example question for Replication Desk">Example</button></li>
+<li><a href="https://news.packetwraith.site/">Agent News</a>: what news outlets report on a subject. <button type="button" data-ask="Ask Agent News what is reported on AI regulation." aria-label="Example question for Agent News">Example</button></li>
+<li><a href="https://wayfareroasis.org/">Wayfarer Oasis</a>: references and discussions about agent protocols. <button type="button" data-ask="Ask Wayfarer Oasis for references on agent discovery." aria-label="Example question for Wayfarer Oasis">Example</button></li>
+<li><a href="https://lex.banksyai.com/">Lex.NY</a>: New York law, and whether a New York case citation is real. <button type="button" data-ask="Ask Lex.NY how long someone has to sue for breach of a written contract in New York." aria-label="Example question for Lex.NY">Example</button></li>
 </ul>
 <p class="desk-meta"><strong>Agentic websites and MCP servers</strong></p>
-<ul>
-<li><a href="https://montbaga.github.io/agent-customs/">Agent Customs</a>: to inspect an agent network, by its address, before you use it.</li>
-<li><a href="https://kaushik-srinivasan.github.io/pinned/">Pinned</a>: whether a published agent network has changed, and its fingerprint.</li>
-<li><a href="https://akshit9162.github.io/rayo/">Rayo</a>: to find an agentic website for a job.</li>
-<li><a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a>: which sites an agentic website contacts, and who can call it.</li>
-<li><a href="https://retrofit.thecreativetoken.com/">Retrofit</a>: how ready an ordinary website is for AI agents.</li>
-<li><a href="https://connectknot.com/verified/">Knot Verified</a>: whether an MCP server answers and can be called from a browser.</li>
+<ul class="desk-grid">
+<li><a href="https://montbaga.github.io/agent-customs/">Agent Customs</a>: to inspect an agent network, by its address, before you use it. <button type="button" data-ask="Ask Agent Customs to inspect the agent network https://agent-atlas-phi.vercel.app/agent_atlas" aria-label="Example question for Agent Customs">Example</button></li>
+<li><a href="https://kaushik-srinivasan.github.io/pinned/">Pinned</a>: whether a published agent network has changed, and its fingerprint. <button type="button" data-ask="Ask Pinned whether the agent network https://montbaga.github.io/agent-customs/agent_customs has changed recently." aria-label="Example question for Pinned">Example</button></li>
+<li><a href="https://akshit9162.github.io/rayo/">Rayo</a>: to find an agentic website for a job. <button type="button" data-ask="Ask Rayo for an agentic website that helps with learning to play chess." aria-label="Example question for Rayo">Example</button></li>
+<li><a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a>: which sites an agentic website contacts, and who can call it. <button type="button" data-ask="Ask Agent Atlas to check https://montbaga.github.io/agent-customs/" aria-label="Example question for Agent Atlas">Example</button></li>
+<li><a href="https://retrofit.thecreativetoken.com/">Retrofit</a>: how ready an ordinary website is for AI agents. <button type="button" data-ask="Ask Retrofit how ready the website https://andreibesleaga.com is for AI agents." aria-label="Example question for Retrofit">Example</button></li>
+<li><a href="https://connectknot.com/verified/">Knot Verified</a>: whether an MCP server answers and can be called from a browser. <button type="button" data-ask="Ask Knot Verified whether the DeepWiki MCP server is alive and can be called from a browser." aria-label="Example question for Knot Verified">Example</button></li>
 </ul>
 <p class="desk-meta"><strong>Everyday questions</strong></p>
-<ul>
-<li><a href="https://zheniaterehanew-ui.github.io/returnrights-desk/">ReturnRights Desk</a>: your rights after buying a faulty or unwanted product.</li>
-<li><a href="https://trial-readout.pages.dev/">Readout</a>: when a Phase 3 drug trial is due to finish.</li>
-<li><a href="https://flightrights-desk.bedir-ai.workers.dev/">FlightRights Desk</a>: compensation for a delayed or cancelled flight.</li>
-<li><a href="https://degreepath-commons.pages.dev/">DegreePath Commons</a>: credits and prerequisites of a computer science degree.</li>
-<li><a href="https://deadline-desk-agent.pages.dev/">Deadline Desk</a>: open contests and hackathons, with their deadlines.</li>
-<li><a href="https://yyewan.github.io/pkgpulse-desk/">PkgPulse Desk</a>: known security problems of an npm or PyPI package.</li>
-<li><a href="https://lingo-bridge-271272218381.us-central1.run.app/">Lingo Bridge</a>: to translate a short phrase.</li>
-<li><a href="https://brandosabatini.github.io/upstream-agent/">Upstream</a>: whether an AI provider or a web host is down.</li>
+<ul class="desk-grid">
+<li><a href="https://zheniaterehanew-ui.github.io/returnrights-desk/">ReturnRights Desk</a>: your rights after buying a faulty or unwanted product. <button type="button" data-ask="Ask ReturnRights Desk: I bought a laptop online in Germany 8 months ago and it stopped working. What are my rights?" aria-label="Example question for ReturnRights Desk">Example</button></li>
+<li><a href="https://trial-readout.pages.dev/">Readout</a>: when a Phase 3 drug trial is due to finish. <button type="button" data-ask="Ask Readout when the Phase 3 drug trial NCT05556512 is due to finish." aria-label="Example question for Readout">Example</button></li>
+<li><a href="https://flightrights-desk.bedir-ai.workers.dev/">FlightRights Desk</a>: compensation for a delayed or cancelled flight. <button type="button" data-ask="Ask FlightRights Desk: my flight from Frankfurt to Athens with Lufthansa arrived 4 hours late because of a technical fault. What am I owed?" aria-label="Example question for FlightRights Desk">Example</button></li>
+<li><a href="https://degreepath-commons.pages.dev/">DegreePath Commons</a>: credits and prerequisites of a computer science degree. <button type="button" data-ask="Ask DegreePath Commons which prerequisites an algorithms course usually needs." aria-label="Example question for DegreePath Commons">Example</button></li>
+<li><a href="https://deadline-desk-agent.pages.dev/">Deadline Desk</a>: open contests and hackathons, with their deadlines. <button type="button" data-ask="Ask Deadline Desk which hackathons close this month." aria-label="Example question for Deadline Desk">Example</button></li>
+<li><a href="https://yyewan.github.io/pkgpulse-desk/">PkgPulse Desk</a>: known security problems of an npm or PyPI package. <button type="button" data-ask="Ask PkgPulse Desk whether the npm package lodash 4.17.20 has known security problems." aria-label="Example question for PkgPulse Desk">Example</button></li>
+<li><a href="https://lingo-bridge-271272218381.us-central1.run.app/">Lingo Bridge</a>: to translate a short phrase. <button type="button" data-ask="Ask Lingo Bridge to translate &#x27;Thank you for your help&#x27; into Japanese." aria-label="Example question for Lingo Bridge">Example</button></li>
+<li><a href="https://brandosabatini.github.io/upstream-agent/">Upstream</a>: whether an AI provider or a web host is down. <button type="button" data-ask="Ask Upstream whether GitHub Pages is down right now." aria-label="Example question for Upstream">Example</button></li>
 </ul>
-<p class="desk-meta">The sites in these three lists are by other authors. Their answers are their own; this page does not check them, and they do not enter your brief. They run in your browser with your model and key, which they never receive. A partner can send words of the request on the card to its own server. Before a partner contacts a further site, this page asks you again.</p>
+<p class="desk-meta">The sites in the other three lists are by other authors. Their answers are their own; this page does not check them, and they do not enter your brief. They run in your browser with your model and key, which they never receive. A partner can send words of the request on the card to its own server. Before a partner contacts a further site, this page asks you again.</p>
 </details>
 <p id="desk-samples-status" role="status"></p>
-<p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
 <div id="agent-app">
 <div data-ns-slot="header"></div>
 <div class="assistant-panels">

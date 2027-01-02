@@ -57,7 +57,8 @@ node scripts/live-check.mjs                                             # read-o
 | [scripts/](scripts/README.md) | the generator, the gate and the optional lanes |
 | [assets/](assets/README.md) | the stylesheet (the engine's default theme, byte for byte), this site's layout stylesheet, the search script, the graph explorer with the two libraries it vendors, the icon, as SVG and as the 180-pixel PNG touch icon, and the preview card a shared link shows |
 | [static/](static/README.md) | files another tool writes and the site republishes byte for byte: the signed sustainability report and the frozen copies of the vocabulary |
-| [docs/](docs/README.md) | how the site is built, with a diagram, and the system around it with what CI runs |
+| [docs/](docs/README.md) | how the site is built, with a diagram, the system around it with what CI runs, and [the Brief Desk explained](docs/brief-desk/README.md) |
+| [desk/](desk/README.md) | the Brief Desk page (`/desk/`): its code, its agent network, its tests |
 | `www/` | the built site, committed; Cloudflare Pages serves it as is |
 
 ## Two switches
