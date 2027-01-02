@@ -87,6 +87,8 @@ security fix, a provider that changed, or a feature the page needs.
 3. Keep `tools/node-bridge/runtime/` and `desk/tools/build_network.mjs` as they are, unless the change needs them. They have
    versions of their own, so that the published peer nodes do not change with this page.
 4. Run all tests, the browser check, and the sample questions with a real key, one of them to a partner.
+   Do it in the light and in the dark theme: the runtime paints some parts for a light page only, and `desk/desk.css`
+   gives each of them a colour per theme. A new part may need the same.
 5. Write the new commit and date in `desk/README.md`.
 
 ## Security
