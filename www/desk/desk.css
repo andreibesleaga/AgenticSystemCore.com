@@ -200,9 +200,9 @@ body > dialog button { margin-right: 8px; }
 .desk-recorded dt { font-weight: 600; }
 .desk-recorded dd { margin: 0; overflow-wrap: anywhere; }
 
-/* Questions: a button with the whole question, and what it shows under it. */
+/* Questions: what each one shows, then a button with the whole question. */
 .desk-samples { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.75rem; }
-.desk-samples li { margin: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; }
+.desk-samples li { margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .desk-samples button { text-align: left; white-space: normal; overflow-wrap: anywhere; flex: 1; font-weight: 500; }
 .desk-tag { color: var(--muted); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; }
 
