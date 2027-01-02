@@ -633,6 +633,18 @@ test("the citation check's results match its declared output schema, and the pag
   assert.match(document.getElementById("desk-activity").textContent, new RegExp(new URL(FIXTURES.node).host.replace(/\./g, "\\.") + "|localhost"));
 });
 
+test("the page tells a site it read from a site the assistant asked, and what each can receive", async () => {
+  const page = new BriefDesk(document, { storage: null });
+  const said = () => document.getElementById("desk-activity").textContent;
+  page.renderActivity();
+  assert.match(said(), /^No site has been read yet during this visit\./);
+  assert.doesNotMatch(said(), /the assistant asked/);
+  page.noteContact("https://partner.example");
+  page.noteContact("not an address");
+  assert.match(said(), /Sites the assistant asked after you agreed: partner\.example\. They get no key; words of the request on the card can reach their servers\./);
+  assert.doesNotMatch(said(), /Sites read during this visit: [^.]*partner/);
+});
+
 test("a kept address with a space or an angle bracket is not restored, and card numbers stay in range", () => {
   const base = { card: "c1", node: "core", title: "T", section: "", digest: "a".repeat(64), excerpt: "e" };
   const good = `${FIXTURES.node}/concepts/x/#chunk-0123456789abcdef`;
