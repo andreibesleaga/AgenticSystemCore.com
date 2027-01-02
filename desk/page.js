@@ -98,11 +98,11 @@ export class BriefDesk extends PassageReader {
   /**
    * Note a site the assistant asks, once the visitor allowed it on the consent card.
    *
-   * :param origin: The site's origin.
+   * :param site: The site's host, as the runtime gives it, or its address.
    */
-  noteContact(origin) {
+  noteContact(site) {
     try {
-      this.asked.add(new URL(origin).host);
+      this.asked.add(new URL(String(site).includes("://") ? site : `https://${site}`).host);
     } catch {
       return;
     }
@@ -845,7 +845,9 @@ export class BriefDesk extends PassageReader {
       this.doc.getElementById("desk-node").value = "core";
       return this.runSearch(words, "core");
     });
-    onExample("desk-partners", "data-ask", (text) => this.offerQuestion(text));
+    for (const list of ["desk-uses", "desk-partners"]) {
+      onExample(list, "data-ask", (text) => this.offerQuestion(text));
+    }
     this.doc.getElementById("desk-open-settings").addEventListener("click", () => this.openSettings());
   }
 

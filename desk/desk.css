@@ -116,9 +116,9 @@ body > dialog button { margin-right: 8px; }
 :root[data-theme="dark"] { --desk-on-accent: #0f1115; }
 
 /* The four parts of the page, as links. */
-.desk-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-.desk-jump a { display: block; padding: 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; text-decoration: none; }
-.desk-jump a strong { display: block; color: var(--link); font-size: 1rem; }
+.desk-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin: 1rem 0; }
+.desk-jump a { display: block; padding: 0.6rem 0.75rem; border: 1px solid var(--rule); border-radius: 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.4; text-decoration: none; }
+.desk-jump a strong { display: block; color: var(--link); font-size: 0.95rem; }
 .desk-jump a:hover { border-color: var(--accent); background: var(--bg-alt); }
 
 /* Blocks. */
@@ -130,6 +130,32 @@ body > dialog button { margin-right: 8px; }
 .desk-nodes label { display: block; margin: 0.25rem 0; padding: 0.15rem 0; }
 .desk-nodes p:last-child, .desk-panel > p:last-child { margin-bottom: 0; }
 
+/* The picture of the system: three boxes and the links between them. It is text
+   and stacks on a narrow screen, so it needs no alternative text and never scrolls sideways. */
+.desk-map { margin: 1rem 0 1.5rem; padding: 1.25rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--bg-alt); }
+.desk-map-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1.1fr) 5.5rem minmax(0, 1fr); align-items: stretch; }
+.desk-map-box { padding: 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: 0.9rem; line-height: 1.5; }
+.desk-map-box h3 { margin: 0.25rem 0 0.5rem; font-size: 1.02rem; line-height: 1.3; }
+.desk-map-box p { margin: 0 0 0.5rem; }
+.desk-map-box ul { margin: 0 0 0.5rem; padding-left: 1.1rem; }
+.desk-map-box svg, .desk-flow svg, .desk-map-key svg { color: var(--accent); flex: none; }
+.desk-map-main { border: 2px solid var(--accent); }
+.desk-map-link { position: relative; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 0.6rem; text-align: center; font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
+.desk-map-link span { position: absolute; left: 0; right: 0; bottom: calc(50% + 0.5rem); }
+.desk-map-link::before { content: ""; position: absolute; left: 0.25rem; right: 0.25rem; top: 50%; border-top: 2px solid var(--accent); }
+.desk-map-link::after, .desk-map-both span::after { content: ""; position: absolute; top: calc(50% - 0.25rem); width: 0.6rem; height: 0.6rem; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.desk-map-link::after { right: 0.3rem; transform: rotate(45deg); }
+.desk-map-both span::after { left: 0.3rem; top: auto; bottom: -0.85rem; transform: rotate(-135deg); }
+.desk-map-key { display: flex; gap: 0.75rem; align-items: center; margin: 1rem 0 0; padding: 0.6rem 1rem; border: 1px dashed var(--control); border-radius: 12px; background: var(--bg); font-size: 0.9rem; }
+.desk-map figcaption { margin-top: 0.75rem; color: var(--muted); font-size: 0.9rem; }
+
+/* What happens to a passage, as four steps. */
+.desk-flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.desk-flow li { position: relative; margin: 0; font-size: 0.93rem; }
+.desk-flow strong { display: block; font-size: 1.02rem; }
+.desk-flow svg { display: block; margin-bottom: 0.35rem; }
+.desk-flow li + li::before { content: ""; position: absolute; left: -1.15rem; top: 0.65rem; width: 0.5rem; height: 0.5rem; border-top: 2px solid var(--control); border-right: 2px solid var(--control); transform: rotate(45deg); }
+
 /* Three facts about the page. */
 .desk-facts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem 1.5rem; margin: 1.25rem 0; }
 .desk-facts li { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--accent); font-size: 0.95rem; }
@@ -138,9 +164,9 @@ body > dialog button { margin-right: 8px; }
 /* Numbered steps as cards. */
 .desk-steps li { margin: 0.5rem 0; }
 .desk-cards { list-style: none; counter-reset: desk-step; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
-.desk-cards > li { counter-increment: desk-step; margin: 0; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: 0.95rem; }
+.desk-cards > li { counter-increment: desk-step; margin: 0; padding: 0.9rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: 0.95rem; }
 .desk-cards > li::before { content: counter(desk-step); display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--accent); color: var(--desk-on-accent); font-weight: 700; font-size: 0.9rem; }
-.desk-cards > li > button { display: block; width: 100%; margin: 0 0 0.5rem; padding-left: 0.4rem; padding-right: 0.4rem; font-size: 0.92rem; }
+.desk-cards > li > button { display: block; width: 100%; margin: 0 0 0.5rem; padding-left: 0.25rem; padding-right: 0.25rem; font-size: 0.9rem; }
 .desk-cards > li > strong + button { margin-top: 0.5rem; }
 
 /* Search. */
@@ -203,6 +229,17 @@ body > dialog button { margin-right: 8px; }
 #agent-app[data-needs-key="true"].ns-composed-app [data-ns-slot="agents"] { height: clamp(320px, 50vh, 400px); }
 
 @media (max-width: 760px) {
+  .desk-map { padding: 0.75rem; }
+  .desk-map-row { grid-template-columns: 1fr; }
+  .desk-map-link { min-height: 3.75rem; justify-content: flex-start; padding-left: 50%; text-align: left; }
+  .desk-map-link span { position: static; padding: 0 0 0 0.9rem; }
+  .desk-map-link::before { left: 50%; right: auto; top: 0.3rem; bottom: 0.3rem; border-top: 0; border-left: 2px solid var(--accent); }
+  .desk-map-link::after { left: calc(50% - 0.27rem); right: auto; top: auto; bottom: 0.35rem; transform: rotate(135deg); }
+  .desk-map-both span::after { left: calc(50% - 0.27rem); top: 0.35rem; bottom: auto; transform: rotate(-45deg); }
+  .desk-flow { grid-template-columns: 1fr; gap: 1rem; }
+  .desk-flow li { display: grid; grid-template-columns: 2.5rem 1fr; }
+  .desk-flow svg { grid-row: 1 / span 2; }
+  .desk-flow li + li::before { display: none; }
   .desk-recorded dl { grid-template-columns: 1fr; gap: 0; }
   .desk-recorded dd { margin-bottom: 8px; }
   .desk-try, .desk-panel, .desk-nodes { padding-left: 0.9rem; padding-right: 0.9rem; }

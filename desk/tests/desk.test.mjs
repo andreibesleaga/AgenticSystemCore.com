@@ -664,6 +664,8 @@ test("the page tells a site it read from a site the assistant asked, and what ea
   page.renderActivity();
   assert.match(said(), /^No site has been read yet during this visit\./);
   assert.doesNotMatch(said(), /the assistant asked/);
+  // The runtime names a partner by its host; an address works too.
+  page.noteContact("partner.example");
   page.noteContact("https://partner.example");
   page.noteContact("not an address");
   assert.match(said(), /Sites the assistant asked after you agreed: partner\.example\. They get no key; words of the request on the card can reach their servers\./);

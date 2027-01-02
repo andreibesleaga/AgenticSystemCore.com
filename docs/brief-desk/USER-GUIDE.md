@@ -15,6 +15,9 @@ Three buttons at the top, under **Try it now, with no key**:
 3. **Check a brief saved on 14 Oct** reads two cited passages again. One has changed since 14 October 2026, and the page
    shows the old sentence and the new one.
 
+**See how it works** on the page has a picture of the system, the life of a passage in four steps, and what the page is
+good for, with a question to try for each use.
+
 ## By hand
 
 **Search.** Under **Search and collect**, type two to six plain words, choose a node, and press **Search**, or press one
