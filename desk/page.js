@@ -45,6 +45,7 @@ export class BriefDesk extends PassageReader {
     "Add the passage that defines a Cluster to my brief, then discard the brief.",
     "Ask the Standards Map to write a proposal: its card on robots.txt should link to the errata page of RFC 9309. The page is https://www.rfc-editor.org/errata/rfc9309",
     "Ask CiteGuard Desk whether the paper with DOI 10.1016/S0140-6736(97)11096-0 has been retracted.",
+    "Ask PkgPulse Desk whether the npm package lodash 4.17.20 has known security problems.",
     "Publish a new item on this node for me."
   ];
 

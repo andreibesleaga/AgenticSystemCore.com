@@ -2,7 +2,7 @@
 
 The page `/desk/` of agenticsystemcore.com. A visitor searches the passages a knowledge node
 publishes, checks each against the SHA-256 digest the node published for it, and keeps a
-brief of cited cards. An assistant of three agents does the same in the visitor's browser,
+brief of cited cards. An assistant of five agents does the same in the visitor's browser,
 on the AI provider and key the visitor chooses.
 
 It follows the [Worldwide Agentic Web MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/fd872b9/docs/worldwide_agentic_web_mvp_spec.md)
@@ -40,13 +40,20 @@ to that node's home page, and `/favicon.ico` to its `/favicon.svg` (lines the to
 node's `_redirects`; `agsc build` removes them, so the tool runs again after every build). With `--callers`, it also shares one write
 with the sites named: a proposal to change a card, confirmed in a window on the node's own site.
 
-A third agent, `outside_sites`, can ask five sites by other authors, each after the visitor agrees: CiteGuard Desk (has a
-paper been retracted), Agent Customs (inspect an agent network), Pinned (has an agent network changed), Rayo (find
-an agentic website) and Agent News (what outlets report). Their answers are their own: the page does not check them, and they
-do not enter the brief. The five sit behind one agent so that the front assistant's prompt does not grow with each. To add or
-remove one, change four places, which a test compares: `tools`, `link_labels` and the instructions in `brief_desk.hocon`,
-`allowed_peers` in `agent-manifest.json`, and the list in `section.html`. Then build the network and the site. The weekly live check
-(`../scripts/live-check.mjs`) warns when one of the five stops answering.
+Three more agents ask sites by other authors, each after the visitor agrees. They are grouped by subject, so that neither the
+front assistant's prompt nor any of theirs grows with every site:
+
+- `outside_sites`: CiteGuard Desk (retracted papers), Replication Desk (numbers in a paper), Agent News (what outlets report),
+  Wayfarer Oasis (references on agent protocols), Lex.NY (New York law);
+- `agent_sites`: Agent Customs (inspect an agent network), Pinned (has it changed), Rayo (find an agentic website), Agent Atlas
+  (whom a site contacts and who can call it), Retrofit (how ready a website is for agents), Knot Verified (MCP servers);
+- `everyday_sites`: ReturnRights Desk (purchases), Readout (drug trials), FlightRights Desk (flights), DegreePath Commons
+  (degrees), Deadline Desk (contests), PkgPulse Desk (npm and PyPI packages), Lingo Bridge (short translations), Upstream (outages).
+
+Their answers are their own: the page does not check them, and they do not enter the brief. To add or remove a site, change four
+places, which a test compares: `tools`, `link_labels` and the instructions in `brief_desk.hocon`, `allowed_peers` in
+`agent-manifest.json`, and the list in `section.html`. Then build the network and the site. The weekly live check
+(`../scripts/live-check.mjs`) warns when one of them stops answering; take a site out when it stays silent.
 
 ## What the checks show
 
