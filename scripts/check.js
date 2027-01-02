@@ -346,7 +346,8 @@ for (const f of files.filter(f => f.endsWith('.html') && rel(f) !== DESK_BRIDGE)
   for (const m of h.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
     if (/^(https?:|mailto:)/.test(href)) continue;
-    const [p, frag] = href.split('#');
+    const [address, frag] = href.split('#');
+    const p = address.split('?')[0]; // a query, such as /graph/?depth=1, does not choose the file
     const tf = p === '' ? f : targetFile(p);
     if (!tf) { E(`broken internal link: ${href}`); continue; }
     // The query page's share link keeps the query in its fragment, `#query=…` (AGSC-06-39 (e)): it names no element.

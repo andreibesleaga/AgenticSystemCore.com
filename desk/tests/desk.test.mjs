@@ -501,7 +501,12 @@ class FirstMinuteTest {
     const input = { value: "", disabled: false, focused: false, focus() { this.focused = true; }, dispatchEvent(e) { events.push(e.type); return true; } };
     document.provide("#ns-input", [input]);
     document.getElementById("agent-app").setAttribute("data-needs-key", "true");
-    const buttons = document.getElementById("desk-samples").children.map((item) => item.children[0]);
+    const items = document.getElementById("desk-samples").children;
+    // The label comes first in the document too, and the button names it as its description.
+    for (const { children: [label, button] } of items) {
+      assert.equal(button.getAttribute("aria-describedby"), label.getAttribute("id"));
+    }
+    const buttons = items.map((item) => item.children[1]);
     buttons[2].dispatch("click");
     assert.equal(input.value, BriefDesk.SAMPLES[2]);
     assert.deepEqual(events, ["input"]);
@@ -633,12 +638,39 @@ test("the citation check's results match its declared output schema, and the pag
   assert.match(document.getElementById("desk-activity").textContent, new RegExp(new URL(FIXTURES.node).host.replace(/\./g, "\\.") + "|localhost"));
 });
 
+test("the examples in the page run a search or fill the chat box, and every sample has its label", async () => {
+  const page = BriefDesk.page;
+  assert.equal(BriefDesk.SAMPLE_LABELS.length, BriefDesk.SAMPLES.length);
+  const pressed = (attribute, value) => ({ target: { closest: (selector) => (selector === `[${attribute}]` ? { getAttribute: () => value } : null) } });
+  await document.getElementById("desk-words").dispatch("click", pressed("data-search", "k7k ledger"));
+  assert.equal(document.getElementById("desk-query").value, "k7k ledger");
+  await page.runSearch("k7k ledger", "core");
+  assert.ok(document.getElementById("desk-results").children.length > 0);
+  const offered = [];
+  const offer = page.offerQuestion;
+  page.offerQuestion = (text) => offered.push(text);
+  try {
+    document.getElementById("desk-partners").dispatch("click", pressed("data-ask", "Ask Rayo."));
+    document.getElementById("desk-partners").dispatch("click", { target: { closest: () => null } });
+  } finally {
+    page.offerQuestion = offer;
+  }
+  assert.deepEqual(offered, ["Ask Rayo."]);
+});
+
+test("a card links to its article in the graph explorer, with the peers read", () => {
+  assert.equal(BriefDesk.graphLink("https://agenticsystemcore.com/concepts/bundle/#chunk-3bb4f25f4fb8a70b"),
+    "/graph/?depth=1&node=https%3A%2F%2Fagenticsystemcore.com%2Fconcepts%2Fbundle%2F");
+});
+
 test("the page tells a site it read from a site the assistant asked, and what each can receive", async () => {
   const page = new BriefDesk(document, { storage: null });
   const said = () => document.getElementById("desk-activity").textContent;
   page.renderActivity();
   assert.match(said(), /^No site has been read yet during this visit\./);
   assert.doesNotMatch(said(), /the assistant asked/);
+  // The runtime names a partner by its host; an address works too.
+  page.noteContact("partner.example");
   page.noteContact("https://partner.example");
   page.noteContact("not an address");
   assert.match(said(), /Sites the assistant asked after you agreed: partner\.example\. They get no key; words of the request on the card can reach their servers\./);
