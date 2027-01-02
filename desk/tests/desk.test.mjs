@@ -501,7 +501,12 @@ class FirstMinuteTest {
     const input = { value: "", disabled: false, focused: false, focus() { this.focused = true; }, dispatchEvent(e) { events.push(e.type); return true; } };
     document.provide("#ns-input", [input]);
     document.getElementById("agent-app").setAttribute("data-needs-key", "true");
-    const buttons = document.getElementById("desk-samples").children.map((item) => item.children[0]);
+    const items = document.getElementById("desk-samples").children;
+    // The label comes first in the document too, and the button names it as its description.
+    for (const { children: [label, button] } of items) {
+      assert.equal(button.getAttribute("aria-describedby"), label.getAttribute("id"));
+    }
+    const buttons = items.map((item) => item.children[1]);
     buttons[2].dispatch("click");
     assert.equal(input.value, BriefDesk.SAMPLES[2]);
     assert.deepEqual(events, ["input"]);

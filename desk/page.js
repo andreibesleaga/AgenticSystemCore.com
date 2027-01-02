@@ -822,9 +822,10 @@ export class BriefDesk extends PassageReader {
   renderSamples() {
     this.doc.getElementById("desk-samples").replaceChildren(...BriefDesk.SAMPLES.map((text, i) => {
       const item = this.element("li");
-      const button = this.element("button", text, { type: "button" });
+      const label = this.element("span", BriefDesk.SAMPLE_LABELS[i], { class: "desk-tag", id: `desk-sample-${i + 1}` });
+      const button = this.element("button", text, { type: "button", "aria-describedby": `desk-sample-${i + 1}` });
       button.addEventListener("click", () => this.offerQuestion(text));
-      item.append(button, this.element("span", BriefDesk.SAMPLE_LABELS[i], { class: "desk-tag" }));
+      item.append(label, button);
       return item;
     }));
   }
