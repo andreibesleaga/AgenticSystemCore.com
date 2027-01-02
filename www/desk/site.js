@@ -197,7 +197,7 @@ export class AssistantMount {
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
-    // The page lists the sites read during the visit; an allowed partner is one of them.
+    // The page lists the sites of the visit; an allowed partner is one of those asked.
     if (decision !== "decline" && info && info.peerOrigin) {
       BriefDesk.page?.noteContact(info.peerOrigin);
     }
